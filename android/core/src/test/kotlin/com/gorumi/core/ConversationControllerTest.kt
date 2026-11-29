@@ -1,0 +1,421 @@
+package com.gorumi.core
+
+import java.io.IOException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.*
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ConversationControllerTest {
+    private class MemoryStore(var snapshot: SessionSnapshot = SessionSnapshot()) : SessionStore {
+        var failSave = false
+        var saveDelayMillis = 0L
+        val saved = mutableListOf<SessionSnapshot>()
+        override suspend fun load() = snapshot
+        override suspend fun save(snapshot: SessionSnapshot) {
+            if (failSave) throw IOException("disk unavailable")
+            delay(saveDelayMillis)
+            this.snapshot = snapshot
+            saved += snapshot
+        }
+    }
+
+    private class FakeRepository : RecommendationRepository {
+        val submissions = mutableListOf<PendingRequest>()
+        val lookups = mutableListOf<String>()
+        var submitError: Exception? = null
+        var lookupError: Exception? = null
+        var status = JobStatus.SUCCEEDED
+        var lookupStatus = JobStatus.SUCCEEDED
+        var beforeSubmit: ((PendingRequest) -> Unit)? = null
+        override suspend fun ready() = Readiness("ready")
+        override suspend fun submit(request: PendingRequest): RecommendationJob {
+            submissions += request
+            beforeSubmit?.invoke(request)
+            submitError?.let { throw it }
+            return job(request.payload.requestId, request.conversationId ?: "conversation", status)
+        }
+        override suspend fun getRequest(requestId: String): RecommendationJob {
+            lookups += requestId
+            lookupError?.let { throw it }
+            return job(requestId, "conversation", lookupStatus)
+        }
+        override suspend fun getConversation(conversationId: String) = ConversationResponse(
+            conversationId = conversationId,
+            requests = submissions.map { job(it.payload.requestId, conversationId, status) },
+        )
+    }
+
+    private fun TestScope.controller(
+        repository: FakeRepository = FakeRepository(), store: MemoryStore = MemoryStore(),
+    ): ConversationController {
+        val controller = ConversationController(repository, store, backgroundScope, 100)
+        controller.resume()
+        runCurrent()
+        return controller
+    }
+
+    @Test fun `saves exact outbox before posting and publishes actual result`() = runTest {
+        val repository = FakeRepository()
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        repository.beforeSubmit = { assertEquals(it, store.snapshot.pending) }
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertEquals("저녁 추천", repository.submissions.single().payload.message)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+        assertEquals("우동", controller.state.value.latestJob?.result?.recommendation?.name)
+        assertNull(store.snapshot.pending)
+        assertFalse(controller.state.value.isBusy)
+        assertEquals("저녁 추천", controller.state.value.title)
+    }
+
+    @Test fun `accepted jobs poll the original request without another POST`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.QUEUED }
+        val controller = controller(repository)
+        controller.updateDraft("음식 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertTrue(controller.state.value.isBusy)
+        advanceTimeBy(101)
+        runCurrent()
+        assertEquals(1, repository.submissions.size)
+        assertEquals(repository.submissions.single().payload.requestId, repository.lookups.single())
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+    }
+
+    @Test fun `another keeps conversation and allocates a fresh request id`() = runTest {
+        val repository = FakeRepository()
+        val controller = controller(repository)
+        controller.updateDraft("음식 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.another()
+        runCurrent()
+        val (first, second) = repository.submissions
+        assertNotEquals(first.payload.requestId, second.payload.requestId)
+        assertEquals("conversation", second.conversationId)
+        assertEquals("another", second.payload.action)
+        assertNull(second.payload.message)
+        assertEquals(2, controller.state.value.history.size)
+    }
+
+    @Test fun `candidate request accepts natural followup in same conversation`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.NEEDS_CANDIDATES }
+        val controller = controller(repository)
+        controller.updateDraft("선물 뭐 살까")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertEquals(JobStatus.NEEDS_CANDIDATES, controller.state.value.latestJob?.status)
+        repository.status = JobStatus.SUCCEEDED
+        controller.updateDraft("책, 머그컵, 꽃")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertEquals("conversation", repository.submissions.last().conversationId)
+        assertEquals("책, 머그컵, 꽃", repository.submissions.last().payload.message)
+    }
+
+    @Test fun `explicit candidates and skipping use backend fields`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.NEEDS_CLARIFICATION }
+        val controller = controller(repository)
+        controller.updateDraft("선물 골라줘")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.skipClarification()
+        runCurrent()
+        assertTrue(repository.submissions.last().payload.skipClarification)
+        controller.submit(listOf("책", "꽃"))
+        runCurrent()
+        assertEquals(listOf("책", "꽃"), repository.submissions.last().payload.candidates)
+    }
+
+    @Test fun `lost POST response retries same id and payload after 404`() = runTest {
+        val repository = FakeRepository().apply { submitError = IOException("network") }
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        val first = repository.submissions.single()
+        assertEquals(first, store.snapshot.pending)
+        assertNotNull(controller.state.value.error)
+        repository.submitError = null
+        repository.lookupError = ApiException(404)
+        controller.retry()
+        runCurrent()
+        assertEquals(first, repository.submissions.last())
+        assertEquals(2, repository.submissions.size)
+    }
+
+    @Test fun `lost response already stored on server restores without duplicate POST`() = runTest {
+        val repository = FakeRepository().apply { submitError = IOException("network") }
+        val controller = controller(repository)
+        controller.updateDraft("여가 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.retry()
+        runCurrent()
+        assertEquals(1, repository.submissions.size)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+    }
+
+    @Test fun `process recreation restores durable outbox and query identity`() = runTest {
+        val repository = FakeRepository().apply { submitError = IOException("network") }
+        val store = MemoryStore()
+        val first = controller(repository, store)
+        first.updateDraft("집에서 쉬기")
+        runCurrent()
+        first.submit()
+        runCurrent()
+        first.pause()
+        val pending = store.snapshot.pending!!
+        val restored = controller(repository, store)
+        runCurrent()
+        assertEquals(pending.payload.requestId, repository.lookups.last())
+        assertEquals(1, repository.submissions.size)
+        assertEquals(JobStatus.SUCCEEDED, restored.state.value.latestJob?.status)
+    }
+
+    @Test fun `pause stops polling and resume retrieves same pending job`() = runTest {
+        val repository = FakeRepository().apply {
+            status = JobStatus.QUEUED
+            lookupStatus = JobStatus.RUNNING
+        }
+        val controller = controller(repository)
+        controller.updateDraft("음식")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.pause()
+        advanceTimeBy(1000)
+        runCurrent()
+        assertTrue(repository.lookups.isEmpty())
+        repository.lookupStatus = JobStatus.SUCCEEDED
+        controller.resume()
+        runCurrent()
+        assertEquals(1, repository.lookups.size)
+        assertEquals(1, repository.submissions.size)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+    }
+
+    @Test fun `terminal failed retry uses fresh identity and retains prior success`() = runTest {
+        val repository = FakeRepository()
+        val controller = controller(repository)
+        controller.updateDraft("음식")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        repository.status = JobStatus.FAILED
+        controller.another()
+        runCurrent()
+        assertEquals("우동", controller.state.value.previousRecommendation?.name)
+        val failedId = repository.submissions.last().payload.requestId
+        repository.status = JobStatus.SUCCEEDED
+        controller.retry()
+        runCurrent()
+        assertNotEquals(failedId, repository.submissions.last().payload.requestId)
+        assertEquals("another", repository.submissions.last().payload.action)
+    }
+
+    @Test fun `new conversation clears conditions but retains local history index`() = runTest {
+        val repository = FakeRepository()
+        val controller = controller(repository)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.newConversation()
+        runCurrent()
+        assertNull(controller.state.value.conversationId)
+        assertEquals("", controller.state.value.draft)
+        assertEquals(1, controller.state.value.conversations.size)
+        controller.updateDraft("집에서 여가")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertNull(repository.submissions.last().conversationId)
+    }
+
+    @Test fun `double tapping does not submit twice while queued`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.QUEUED }
+        val controller = controller(repository)
+        controller.updateDraft("음식")
+        runCurrent()
+        controller.submit()
+        controller.submit()
+        runCurrent()
+        controller.another()
+        runCurrent()
+        assertEquals(1, repository.submissions.size)
+    }
+
+    @Test fun `invalid blank long or excessive candidates never reach server`() = runTest {
+        val repository = FakeRepository()
+        val controller = controller(repository)
+        controller.submit()
+        runCurrent()
+        assertNotNull(controller.state.value.error)
+        controller.updateDraft("a".repeat(2001))
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.updateDraft("골라줘")
+        runCurrent()
+        controller.submit((1..11).map(Int::toString))
+        runCurrent()
+        assertTrue(repository.submissions.isEmpty())
+        assertEquals("골라줘", controller.state.value.draft)
+    }
+
+    @Test fun `storage failure never posts an unpersisted request`() = runTest {
+        val store = MemoryStore()
+        val repository = FakeRepository()
+        val controller = controller(repository, store)
+        controller.updateDraft("음식")
+        runCurrent()
+        store.failSave = true
+        controller.submit()
+        runCurrent()
+        assertTrue(repository.submissions.isEmpty())
+        assertNotNull(controller.state.value.error)
+    }
+
+    @Test fun `confirmed validation rejection restores editable draft`() = runTest {
+        val repository = FakeRepository().apply { submitError = ApiException(422) }
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("후보 질문")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertNull(store.snapshot.pending)
+        assertEquals("후보 질문", controller.state.value.draft)
+        assertFalse(controller.state.value.isBusy)
+    }
+
+    @Test fun `typing updates immediately and old disk writes cannot overwrite newer input`() = runTest {
+        val store = MemoryStore()
+        val repository = FakeRepository()
+        val controller = controller(repository, store)
+        store.saveDelayMillis = 100
+        controller.updateDraft("가")
+        assertEquals("가", controller.state.value.draft)
+        runCurrent()
+        controller.updateDraft("가나다")
+        assertEquals("가나다", controller.state.value.draft)
+        advanceTimeBy(101)
+        runCurrent()
+        assertEquals("가나다", controller.state.value.draft)
+        controller.submit()
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals("가나다", repository.submissions.single().payload.message)
+    }
+
+    @Test fun `failed request reopened from history can retry original payload`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.FAILED }
+        val controller = controller(repository)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        val failed = repository.submissions.single()
+        controller.newConversation()
+        runCurrent()
+        controller.openConversation("conversation")
+        runCurrent()
+        repository.status = JobStatus.SUCCEEDED
+        controller.retry()
+        runCurrent()
+        assertEquals(2, repository.submissions.size)
+        assertNotEquals(failed.payload.requestId, repository.submissions.last().payload.requestId)
+        assertEquals(failed.payload.message, repository.submissions.last().payload.message)
+        assertEquals("conversation", repository.submissions.last().conversationId)
+    }
+
+    @Test fun `editing after an uncertain response preserves a way to recover the pending request`() = runTest {
+        val repository = FakeRepository().apply { submitError = IOException("lost response") }
+        val controller = controller(repository)
+        controller.updateDraft("음식 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        val request = repository.submissions.single()
+        controller.updateDraft("새로 입력하던 내용")
+        runCurrent()
+        assertTrue(controller.state.value.hasPendingRequest)
+        assertFalse(controller.state.value.canSubmit)
+        assertEquals(true, controller.state.value.error?.retryable)
+        controller.retry()
+        runCurrent()
+        assertEquals(request.payload.requestId, repository.lookups.single())
+        assertEquals(1, repository.submissions.size)
+        assertEquals("새로 입력하던 내용", controller.state.value.draft)
+    }
+
+    @Test fun `oversized plain candidate replies stay editable and are never posted`() = runTest {
+        for (input in listOf(
+            (1..11).joinToString(", ") { "후보$it" },
+            (1..11).joinToString("\n") { "후보$it" },
+            "가".repeat(121) + ", 꽃",
+        )) {
+            val repository = FakeRepository().apply { status = JobStatus.NEEDS_CANDIDATES }
+            val controller = controller(repository)
+            controller.updateDraft("선물 뭐 살까")
+            runCurrent()
+            controller.submit()
+            runCurrent()
+            controller.updateDraft(input)
+            runCurrent()
+            controller.submit()
+            runCurrent()
+            assertEquals("must not POST the invalid list", 1, repository.submissions.size)
+            assertEquals(input, controller.state.value.draft)
+            assertEquals("validation", controller.state.value.error?.code)
+            assertFalse(controller.state.value.hasPendingRequest)
+        }
+    }
+
+    @Test fun `candidate clarification does not reinterpret ordinary comma conditions as a list`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.NEEDS_CANDIDATES }
+        val controller = controller(repository)
+        controller.updateDraft("어떻게 쉴까")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        val conditions = "집에서, 혼자, 30분 이내로, 조용하게, 가볍게, 저렴하게, 쉬운 걸로, 편하게, 쉬면서, 잠깐, 추천해 줘"
+        controller.updateDraft(conditions)
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertEquals(2, repository.submissions.size)
+        assertEquals(conditions, repository.submissions.last().payload.message)
+        assertNull(repository.submissions.last().payload.candidates)
+    }
+
+    companion object {
+        private fun job(id: String, conversation: String, status: JobStatus) = RecommendationJob(
+            requestId = id, conversationId = conversation, status = status,
+            result = if (status == JobStatus.FAILED) null else RecommendationResult(
+                status = status, reply = if (status == JobStatus.NEEDS_CANDIDATES) "후보를 알려주세요" else "우동 어때요?",
+                recommendation = if (status == JobStatus.SUCCEEDED) Recommendation("udon", "우동", "따뜻해요") else null,
+            ),
+            error = if (status == JobStatus.FAILED) ServerError("failed", "다시 시도해 주세요") else null,
+            createdAt = "2026-11-28T00:00:00Z", updatedAt = "2026-11-28T00:00:00Z",
+        )
+    }
+}
