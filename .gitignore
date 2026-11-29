@@ -1,0 +1,50 @@
+# Docs & working artifacts (excluded per project policy)
+docs/
+presentation/
+Claude outputs/
+assets/
+*.md
+!.github/**/*.md
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+google-services.json
+keystore.properties
+
+# OS & IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Python / Backend
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.db
+*.sqlite*
+model-cache/
+
+# Android / Gradle
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.hprof
+captures/
+android/artifacts/
+*.apk
+*.aab
