@@ -1,0 +1,7777 @@
+{
+  "version": "2026-11-28.1",
+  "candidates": [
+    {
+      "id": "food_rice_plate_01",
+      "name": "비빔밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_bibimbap",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_02",
+      "name": "돌솥비빔밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_bibimbap",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_03",
+      "name": "콩나물밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_03",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_04",
+      "name": "곤드레밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_04",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_05",
+      "name": "영양솥밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_05",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_06",
+      "name": "전복솥밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_06",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_07",
+      "name": "보리밥 정식",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_07",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_08",
+      "name": "쌈밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_08",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_09",
+      "name": "회덮밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_09",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_plate_10",
+      "name": "김치말이밥",
+      "domain": "food",
+      "family": "rice_plate",
+      "experience_group": "food_rice_plate_10",
+      "aliases": [],
+      "tags": [
+        "밥",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_01",
+      "name": "덮밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_beef_rice_bowl",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_02",
+      "name": "불고기덮밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_beef_rice_bowl",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_03",
+      "name": "제육덮밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_03",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_04",
+      "name": "장어덮밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_04",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_05",
+      "name": "규동",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_beef_rice_bowl",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_06",
+      "name": "가츠동",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_06",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_07",
+      "name": "오야코동",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_07",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_08",
+      "name": "텐동",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_08",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_09",
+      "name": "마파두부덮밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_09",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_rice_bowl_10",
+      "name": "중화잡채밥",
+      "domain": "food",
+      "family": "rice_bowl",
+      "experience_group": "food_rice_bowl_10",
+      "aliases": [],
+      "tags": [
+        "덮밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_01",
+      "name": "계란볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_01",
+      "aliases": [
+        "달걀볶음밥"
+      ],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_02",
+      "name": "김치볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_02",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_03",
+      "name": "새우볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_03",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_04",
+      "name": "소고기볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_04",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_05",
+      "name": "게살볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_05",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_06",
+      "name": "파인애플볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_06",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_07",
+      "name": "나시고렝",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_07",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_08",
+      "name": "오므라이스",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_08",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_09",
+      "name": "철판볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_09",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_rice_10",
+      "name": "깍두기볶음밥",
+      "domain": "food",
+      "family": "fried_rice",
+      "experience_group": "food_fried_rice_10",
+      "aliases": [],
+      "tags": [
+        "볶음밥",
+        "식사",
+        "한그릇",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_01",
+      "name": "흰죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_01",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_02",
+      "name": "전복죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_02",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_03",
+      "name": "소고기야채죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_03",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_04",
+      "name": "닭죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_04",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_05",
+      "name": "참치죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_05",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_06",
+      "name": "버섯죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_06",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_07",
+      "name": "단호박죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_07",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_08",
+      "name": "팥죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_08",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_09",
+      "name": "잣죽",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_09",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_porridge_10",
+      "name": "누룽지탕",
+      "domain": "food",
+      "family": "porridge",
+      "experience_group": "food_porridge_10",
+      "aliases": [],
+      "tags": [
+        "죽",
+        "부드러움",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_01",
+      "name": "잔치국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_warm_light_noodle",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_02",
+      "name": "비빔국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_02",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_03",
+      "name": "칼국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_03",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_04",
+      "name": "수제비",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_04",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_05",
+      "name": "물냉면",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_cold_broth_noodle",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_06",
+      "name": "비빔냉면",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_06",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_07",
+      "name": "콩국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_07",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_08",
+      "name": "막국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_08",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_09",
+      "name": "밀면",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_cold_broth_noodle",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_korean_noodles_10",
+      "name": "들깨칼국수",
+      "domain": "food",
+      "family": "korean_noodles",
+      "experience_group": "food_korean_noodles_10",
+      "aliases": [],
+      "tags": [
+        "면",
+        "한식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_01",
+      "name": "우동",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_udon",
+      "aliases": [
+        "가케우동"
+      ],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_02",
+      "name": "붓카케우동",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_udon",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_03",
+      "name": "야키우동",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_03",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_04",
+      "name": "카레우동",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_04",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_05",
+      "name": "자루소바",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_05",
+      "aliases": [
+        "메밀소바"
+      ],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_06",
+      "name": "온소바",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_warm_light_noodle",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_07",
+      "name": "돈코츠라멘",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_07",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_08",
+      "name": "쇼유라멘",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_08",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_09",
+      "name": "미소라멘",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_09",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_japanese_noodles_10",
+      "name": "야키소바",
+      "domain": "food",
+      "family": "japanese_noodles",
+      "experience_group": "food_japanese_noodles_10",
+      "aliases": [],
+      "tags": [
+        "면",
+        "일식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_01",
+      "name": "짜장면",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_01",
+      "aliases": [
+        "자장면"
+      ],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_02",
+      "name": "짬뽕",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_02",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_03",
+      "name": "울면",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_03",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_04",
+      "name": "쌀국수",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_04",
+      "aliases": [
+        "퍼"
+      ],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_05",
+      "name": "팟타이",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_05",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_06",
+      "name": "분짜",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_06",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_07",
+      "name": "미고렝",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_07",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_08",
+      "name": "탄탄면",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_08",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_09",
+      "name": "토마토스파게티",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_09",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_global_noodles_10",
+      "name": "크림파스타",
+      "domain": "food",
+      "family": "global_noodles",
+      "experience_group": "food_global_noodles_10",
+      "aliases": [],
+      "tags": [
+        "면",
+        "식사",
+        "다른식문화",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_01",
+      "name": "소고기무국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_01",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_02",
+      "name": "미역국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_02",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_03",
+      "name": "북엇국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_03",
+      "aliases": [
+        "북어국"
+      ],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_04",
+      "name": "콩나물국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_04",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_05",
+      "name": "계란국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_05",
+      "aliases": [
+        "달걀국"
+      ],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_06",
+      "name": "감자국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_06",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_07",
+      "name": "오이냉국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_07",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_08",
+      "name": "시금치된장국",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_08",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_09",
+      "name": "닭곰탕",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_09",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_clear_soup_10",
+      "name": "설렁탕",
+      "domain": "food",
+      "family": "clear_soup",
+      "experience_group": "food_clear_soup_10",
+      "aliases": [],
+      "tags": [
+        "국",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_01",
+      "name": "김치찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_01",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_02",
+      "name": "된장찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_02",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_03",
+      "name": "순두부찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_03",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_04",
+      "name": "부대찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_04",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_05",
+      "name": "청국장",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_05",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_06",
+      "name": "동태찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_06",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_07",
+      "name": "고추장찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_07",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_08",
+      "name": "콩비지찌개",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_08",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_09",
+      "name": "버섯전골",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_09",
+      "aliases": [],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_stew_10",
+      "name": "샤부샤부",
+      "domain": "food",
+      "family": "stew",
+      "experience_group": "food_stew_10",
+      "aliases": [
+        "샤브샤브"
+      ],
+      "tags": [
+        "찌개",
+        "국물",
+        "따뜻함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_01",
+      "name": "고등어구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_01",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_02",
+      "name": "삼치구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_02",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_03",
+      "name": "갈치구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_03",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_04",
+      "name": "연어구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_04",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_05",
+      "name": "삼겹살구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_05",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_06",
+      "name": "목살구이",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_06",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_07",
+      "name": "닭꼬치",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_07",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_08",
+      "name": "떡갈비",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_08",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_09",
+      "name": "소금구이 닭다리",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_09",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_grilled_10",
+      "name": "두부스테이크",
+      "domain": "food",
+      "family": "grilled",
+      "experience_group": "food_grilled_10",
+      "aliases": [],
+      "tags": [
+        "구이",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_01",
+      "name": "갈비찜",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_01",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_02",
+      "name": "닭볶음탕",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_02",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_03",
+      "name": "안동찜닭",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_03",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_04",
+      "name": "수육",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_04",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_05",
+      "name": "계란찜",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_05",
+      "aliases": [
+        "달걀찜"
+      ],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_06",
+      "name": "고등어조림",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_06",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_07",
+      "name": "두부조림",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_07",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_08",
+      "name": "코다리조림",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_08",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_09",
+      "name": "찐만두",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_09",
+      "aliases": [],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_braised_steamed_10",
+      "name": "아귀찜",
+      "domain": "food",
+      "family": "braised_steamed",
+      "experience_group": "food_braised_steamed_10",
+      "aliases": [
+        "아구찜"
+      ],
+      "tags": [
+        "찜",
+        "조림",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_01",
+      "name": "감자전",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_01",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_02",
+      "name": "김치전",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_02",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_03",
+      "name": "부추전",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_03",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_04",
+      "name": "해물파전",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_04",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_05",
+      "name": "녹두전",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_05",
+      "aliases": [
+        "빈대떡"
+      ],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_06",
+      "name": "돈가스",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_06",
+      "aliases": [
+        "돈까스"
+      ],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_07",
+      "name": "치킨가스",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_07",
+      "aliases": [
+        "치킨까스"
+      ],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_08",
+      "name": "생선가스",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_08",
+      "aliases": [
+        "생선까스"
+      ],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_09",
+      "name": "새우튀김",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_09",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_fried_pancake_10",
+      "name": "군만두",
+      "domain": "food",
+      "family": "fried_pancake",
+      "experience_group": "food_fried_pancake_10",
+      "aliases": [],
+      "tags": [
+        "전",
+        "튀김",
+        "바삭함",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_01",
+      "name": "김밥",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_01",
+      "aliases": [
+        "야채김밥"
+      ],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_02",
+      "name": "참치김밥",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_02",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_03",
+      "name": "충무김밥",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_03",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_04",
+      "name": "떡볶이",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_04",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_05",
+      "name": "궁중떡볶이",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_05",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_06",
+      "name": "어묵탕",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_06",
+      "aliases": [
+        "오뎅탕"
+      ],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_07",
+      "name": "순대",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_07",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_08",
+      "name": "라면",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_08",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_09",
+      "name": "떡국",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_09",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_street_meal_10",
+      "name": "떡만둣국",
+      "domain": "food",
+      "family": "street_meal",
+      "experience_group": "food_street_meal_10",
+      "aliases": [],
+      "tags": [
+        "분식",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_01",
+      "name": "에그샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_01",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_02",
+      "name": "햄치즈샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_02",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_03",
+      "name": "참치샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_03",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_04",
+      "name": "BLT 샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_04",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_05",
+      "name": "클럽샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_05",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_06",
+      "name": "그릴드치즈",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_06",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_07",
+      "name": "파니니",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_07",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_08",
+      "name": "베이글샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_08",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_09",
+      "name": "반미",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_09",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_sandwich_10",
+      "name": "팔라펠 피타샌드위치",
+      "domain": "food",
+      "family": "sandwich",
+      "experience_group": "food_sandwich_10",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "샌드위치",
+        "간편식",
+        "식사",
+        "점심",
+        "저녁",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_01",
+      "name": "함박스테이크",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_01",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_02",
+      "name": "비프스테이크",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_02",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_03",
+      "name": "치킨스테이크",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_03",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_04",
+      "name": "마르게리타피자",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_04",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_05",
+      "name": "페퍼로니피자",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_05",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_06",
+      "name": "라자냐",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_06",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_07",
+      "name": "버섯리소토",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_07",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_08",
+      "name": "토마토뇨키",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_08",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_09",
+      "name": "피시앤칩스",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_09",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_western_plate_10",
+      "name": "셰퍼드파이",
+      "domain": "food",
+      "family": "western_plate",
+      "experience_group": "food_western_plate_10",
+      "aliases": [],
+      "tags": [
+        "양식",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_01",
+      "name": "그린샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_01",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_02",
+      "name": "닭가슴살샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_02",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_03",
+      "name": "리코타치즈샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_03",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_04",
+      "name": "시저샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_04",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_05",
+      "name": "콥샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_05",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_06",
+      "name": "카프레제",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_06",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_07",
+      "name": "감자샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_07",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_08",
+      "name": "병아리콩샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_08",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_09",
+      "name": "렌틸콩샐러드",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_09",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_salad_10",
+      "name": "연어포케",
+      "domain": "food",
+      "family": "salad",
+      "experience_group": "food_salad_10",
+      "aliases": [],
+      "tags": [
+        "샐러드",
+        "가벼운식사",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "high",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_01",
+      "name": "치킨카레",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_01",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_02",
+      "name": "달카레",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_02",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_03",
+      "name": "탄두리치킨",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_03",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_04",
+      "name": "비리야니",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_04",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_05",
+      "name": "치킨부리토",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_05",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_06",
+      "name": "비프타코",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_06",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_07",
+      "name": "치즈퀘사디아",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_07",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_08",
+      "name": "칠리콘카르네",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_08",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": true,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_09",
+      "name": "무사카",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_09",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_world_plate_10",
+      "name": "후무스와 피타빵",
+      "domain": "food",
+      "family": "world_plate",
+      "experience_group": "food_world_plate_10",
+      "aliases": [],
+      "tags": [
+        "다른식문화",
+        "식사",
+        "점심",
+        "저녁"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_01",
+      "name": "크루아상",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_butter_bread",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_02",
+      "name": "소금빵",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_butter_bread",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_03",
+      "name": "단팥빵",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_03",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_04",
+      "name": "소보로빵",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_04",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_05",
+      "name": "시나몬롤",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_05",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_06",
+      "name": "치아바타",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_06",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_07",
+      "name": "포카치아",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_07",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_08",
+      "name": "통밀빵과 달걀",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_08",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_09",
+      "name": "프렌치토스트",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_09",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_bakery_10",
+      "name": "팬케이크",
+      "domain": "food",
+      "family": "bakery",
+      "experience_group": "food_bakery_10",
+      "aliases": [],
+      "tags": [
+        "빵",
+        "간식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_01",
+      "name": "찹쌀떡",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_01",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_02",
+      "name": "인절미",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_02",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_03",
+      "name": "양갱",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_03",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_04",
+      "name": "약과",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_04",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_05",
+      "name": "호떡",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_05",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_06",
+      "name": "붕어빵",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_06",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_07",
+      "name": "바닐라아이스크림",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_07",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_08",
+      "name": "요거트파르페",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_08",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_09",
+      "name": "과일젤리",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_09",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_dessert_10",
+      "name": "밤만주",
+      "domain": "food",
+      "family": "dessert",
+      "experience_group": "food_dessert_10",
+      "aliases": [],
+      "tags": [
+        "디저트",
+        "간식",
+        "달콤함"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_01",
+      "name": "오트밀",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_01",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_02",
+      "name": "그래놀라요거트",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_02",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_03",
+      "name": "시리얼과 우유",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_03",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_04",
+      "name": "삶은 달걀과 토마토",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_04",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_05",
+      "name": "찐고구마",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_05",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_06",
+      "name": "군밤",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_06",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_07",
+      "name": "찐옥수수",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_07",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_08",
+      "name": "바나나와 견과류",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_08",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_09",
+      "name": "과일과 코티지치즈",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_09",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "food_light_meal_10",
+      "name": "두유와 통곡물크래커",
+      "domain": "food",
+      "family": "light_meal",
+      "experience_group": "food_light_meal_10",
+      "aliases": [],
+      "tags": [
+        "가벼운식사",
+        "간편식",
+        "아침"
+      ],
+      "attributes": {
+        "spicy": false,
+        "indoor": null,
+        "duration_minutes": null,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_rest_01",
+      "name": "눈 감고 쉬기",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_eyes_rest",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_02",
+      "name": "바디스캔 명상",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_meditation",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_03",
+      "name": "호흡에 집중하기",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_meditation",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_04",
+      "name": "짧은 낮잠",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_rest_04",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_05",
+      "name": "창밖 풍경 바라보기",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_rest_05",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_06",
+      "name": "따뜻한 족욕",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_rest_06",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_07",
+      "name": "차 한 잔 천천히 마시기",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_rest_07",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_rest_08",
+      "name": "카페에서 차 마시며 쉬기",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_cafe_rest",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_rest_09",
+      "name": "손 셀프 마사지",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_rest_09",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_rest_10",
+      "name": "느린 호흡과 가벼운 기지개",
+      "domain": "leisure",
+      "family": "rest",
+      "experience_group": "leisure_gentle_stretch",
+      "aliases": [],
+      "tags": [
+        "휴식",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_01",
+      "name": "단편소설 읽기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_fiction",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_02",
+      "name": "시집 한 편 읽기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_02",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_03",
+      "name": "만화 한 화 읽기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_03",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_04",
+      "name": "오디오북 듣기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_04",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_05",
+      "name": "관심 분야 긴 글 읽기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_05",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_06",
+      "name": "하루 일기 쓰기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_06",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_07",
+      "name": "친구에게 편지 쓰기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_07",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_08",
+      "name": "짧은 시 써 보기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_08",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_09",
+      "name": "읽은 책 감상문 쓰기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_09",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_reading_writing_10",
+      "name": "이야기 첫 장면 써 보기",
+      "domain": "leisure",
+      "family": "reading_writing",
+      "experience_group": "leisure_reading_writing_10",
+      "aliases": [],
+      "tags": [
+        "읽기",
+        "쓰기",
+        "차분함",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_01",
+      "name": "연필로 정물 스케치하기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_01",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_02",
+      "name": "색연필로 엽서 그리기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_02",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_03",
+      "name": "수채화 풍경 그리기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_03",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_04",
+      "name": "잡지로 콜라주 만들기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_04",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_05",
+      "name": "종이에 자유롭게 낙서하기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_05",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_06",
+      "name": "디지털 아이콘 그리기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_06",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_07",
+      "name": "픽셀아트 만들기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_07",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_08",
+      "name": "사진 색감 보정하기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_08",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_09",
+      "name": "휴대전화로 스톱모션 찍기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_09",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_drawing_design_10",
+      "name": "나만의 포스터 디자인하기",
+      "domain": "leisure",
+      "family": "drawing_design",
+      "experience_group": "leisure_drawing_design_10",
+      "aliases": [],
+      "tags": [
+        "미술",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_craft_01",
+      "name": "종이접기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_01",
+      "aliases": [
+        "오리가미"
+      ],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_craft_02",
+      "name": "실팔찌 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_02",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_craft_03",
+      "name": "간단한 자수 놓기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_03",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_craft_04",
+      "name": "뜨개질 소품 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_04",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_craft_05",
+      "name": "펠트 책갈피 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_05",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_craft_06",
+      "name": "비즈 키링 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_06",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_craft_07",
+      "name": "고무도장 파기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_07",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_craft_08",
+      "name": "종이 모형 조립하기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_08",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_craft_09",
+      "name": "공기건조 점토로 소품 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_09",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_craft_10",
+      "name": "버려진 상자로 수납함 만들기",
+      "domain": "leisure",
+      "family": "craft",
+      "experience_group": "leisure_craft_10",
+      "aliases": [],
+      "tags": [
+        "공예",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_01",
+      "name": "앨범 한 장 집중해서 듣기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_01",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_music_02",
+      "name": "기분에 맞는 플레이리스트 만들기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_02",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_03",
+      "name": "좋아하는 노래 따라 부르기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_03",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_04",
+      "name": "리듬 손뼉 연습하기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_04",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_music_05",
+      "name": "간단한 멜로디 흥얼거리기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_05",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_06",
+      "name": "악기 한 곡 연습하기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_06",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_07",
+      "name": "무료 음악 앱으로 비트 만들기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_07",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_08",
+      "name": "노래 가사 필사하기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_08",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_09",
+      "name": "일상의 소리 녹음해 듣기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_09",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_music_10",
+      "name": "음악 감상 메모 쓰기",
+      "domain": "leisure",
+      "family": "music",
+      "experience_group": "leisure_music_10",
+      "aliases": [],
+      "tags": [
+        "음악",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_media_01",
+      "name": "집에서 영화 한 편 보기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_01",
+      "aliases": [
+        "영화 감상"
+      ],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 120,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_02",
+      "name": "다큐멘터리 한 편 보기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_02",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_03",
+      "name": "단편영화 감상하기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_03",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_04",
+      "name": "공개 공연 영상 보기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_04",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_05",
+      "name": "온라인 미술관 둘러보기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_05",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_06",
+      "name": "라디오 드라마 듣기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_06",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_07",
+      "name": "관심 주제 팟캐스트 듣기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_07",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_media_08",
+      "name": "애니메이션 한 화 보기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_08",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 25,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_media_09",
+      "name": "고전 영화의 한 장면 분석하기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_09",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_media_10",
+      "name": "사진집 감상하기",
+      "domain": "leisure",
+      "family": "media",
+      "experience_group": "leisure_media_10",
+      "aliases": [],
+      "tags": [
+        "영상",
+        "감상",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_01",
+      "name": "스도쿠 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_01",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_02",
+      "name": "십자말풀이 하기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_02",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_03",
+      "name": "직소퍼즐 맞추기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_03",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_04",
+      "name": "체스 퍼즐 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_04",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_05",
+      "name": "솔리테어 카드게임 하기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_05",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_06",
+      "name": "단어 찾기 퍼즐 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_06",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_07",
+      "name": "논리 그리드 퍼즐 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_07",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_08",
+      "name": "네모네모 로직 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_08",
+      "aliases": [
+        "노노그램 풀기"
+      ],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_09",
+      "name": "미로 그려서 풀기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_09",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_puzzle_games_10",
+      "name": "기억력 카드 맞추기",
+      "domain": "leisure",
+      "family": "puzzle_games",
+      "experience_group": "leisure_puzzle_games_10",
+      "aliases": [],
+      "tags": [
+        "퍼즐",
+        "게임",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_01",
+      "name": "새로운 한 끼 요리하기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_01",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_02",
+      "name": "쿠키 굽기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_02",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_03",
+      "name": "과일 예쁘게 담아 보기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_03",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_04",
+      "name": "핸드드립 커피 내려 보기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_04",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_05",
+      "name": "허브티 조합해 보기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_05",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_06",
+      "name": "오이피클 담그기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_06",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_07",
+      "name": "집에서 잼 만들기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_07",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_08",
+      "name": "손만두 빚기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_08",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_09",
+      "name": "도시락 꾸미기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_09",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_cooking_hobby_10",
+      "name": "간단한 무알코올 음료 만들기",
+      "domain": "leisure",
+      "family": "cooking_hobby",
+      "experience_group": "leisure_cooking_hobby_10",
+      "aliases": [],
+      "tags": [
+        "요리",
+        "만들기",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_learning_01",
+      "name": "외국어 표현 다섯 개 익히기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_01",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_02",
+      "name": "기초 수어 인사 배우기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_02",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_03",
+      "name": "타자 연습하기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_03",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_04",
+      "name": "손글씨 연습하기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_04",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_05",
+      "name": "별자리 이름 찾아보기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_05",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_06",
+      "name": "간단한 코딩 퍼즐 풀기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_06",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_07",
+      "name": "역사 속 사건 한 가지 읽기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_07",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_08",
+      "name": "지도로 낯선 도시 살펴보기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_08",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_learning_09",
+      "name": "무료 과학 강연 듣기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_09",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_learning_10",
+      "name": "사진 구도 한 가지 연습하기",
+      "domain": "leisure",
+      "family": "learning",
+      "experience_group": "leisure_learning_10",
+      "aliases": [],
+      "tags": [
+        "배우기",
+        "호기심",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_01",
+      "name": "책상 한 구역 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_01",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_02",
+      "name": "옷장 계절 옷 분류하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_02",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_03",
+      "name": "휴대전화 사진 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_03",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_04",
+      "name": "책장 한 칸 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_04",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_05",
+      "name": "주방 서랍 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_05",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_06",
+      "name": "케이블과 충전기 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_06",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_07",
+      "name": "다음 주 일정 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_07",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_08",
+      "name": "오래된 이메일 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_08",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_09",
+      "name": "즐겨찾기 링크 정리하기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_09",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_organizing_10",
+      "name": "여행 사진 앨범 만들기",
+      "domain": "leisure",
+      "family": "organizing",
+      "experience_group": "leisure_organizing_10",
+      "aliases": [],
+      "tags": [
+        "정리",
+        "실속",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_01",
+      "name": "가벼운 전신 스트레칭",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_gentle_stretch",
+      "aliases": [
+        "스트레칭"
+      ],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_02",
+      "name": "좋아하는 노래에 맞춰 춤추기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_02",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_movement_03",
+      "name": "초보 요가 동작 따라 하기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_03",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_04",
+      "name": "제자리 걷기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_04",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_05",
+      "name": "균형 잡기 놀이",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_05",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 10,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_movement_06",
+      "name": "가벼운 맨몸 운동",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_06",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_07",
+      "name": "훌라후프 돌리기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_07",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_08",
+      "name": "넓은 야외에서 줄넘기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_08",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 20,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_movement_09",
+      "name": "가까운 실내 수영장 이용하기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_09",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_movement_10",
+      "name": "실내 클라이밍 체험하기",
+      "domain": "leisure",
+      "family": "movement",
+      "experience_group": "leisure_movement_10",
+      "aliases": [],
+      "tags": [
+        "몸움직이기",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "medium",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_01",
+      "name": "동네 공원 산책",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_walking",
+      "aliases": [
+        "공원 산책"
+      ],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_02",
+      "name": "강변 산책",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_walking",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_03",
+      "name": "동네 사진 산책",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_photo_walk",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_04",
+      "name": "자전거 타기",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_04",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_05",
+      "name": "공원에서 피크닉",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_05",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_06",
+      "name": "가까운 숲 탐방",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_06",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_07",
+      "name": "완만한 등산로 걷기",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_07",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 120,
+        "cost_level": "low",
+        "effort": "high",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_08",
+      "name": "야외에서 배드민턴",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_08",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_outdoor_09",
+      "name": "강변 가볍게 달리기",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_09",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_outdoor_10",
+      "name": "동네 건축물 둘러보기",
+      "domain": "leisure",
+      "family": "outdoor",
+      "experience_group": "leisure_outdoor_10",
+      "aliases": [],
+      "tags": [
+        "야외",
+        "활동",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_01",
+      "name": "도서관에서 책 고르기",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_01",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_02",
+      "name": "박물관 관람",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_02",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_03",
+      "name": "미술관 전시 관람",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_03",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_04",
+      "name": "공연장에서 음악 듣기",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_04",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 120,
+        "cost_level": "high",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_05",
+      "name": "연극 관람",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_05",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 120,
+        "cost_level": "high",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_06",
+      "name": "영화관에서 영화 보기",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_06",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 150,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_07",
+      "name": "독립서점 둘러보기",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_07",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_08",
+      "name": "공예품 시장 구경",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_08",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_09",
+      "name": "지역 문화유산 둘러보기",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_09",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_culture_10",
+      "name": "과학관 관람",
+      "domain": "leisure",
+      "family": "culture",
+      "experience_group": "leisure_culture_10",
+      "aliases": [],
+      "tags": [
+        "외출",
+        "문화"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_social_01",
+      "name": "친구와 안부 통화하기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_01",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_02",
+      "name": "친구와 보드게임 하기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_02",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "low",
+        "effort": "low",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_03",
+      "name": "함께 협동 퍼즐 풀기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_03",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_04",
+      "name": "친구와 한 끼 만들기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_04",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 90,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_05",
+      "name": "볼링 치기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_05",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_06",
+      "name": "다트 게임 하기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_06",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_07",
+      "name": "노래방에서 노래 부르기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_07",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 60,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_08",
+      "name": "몸으로 말해요 놀이",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_08",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_09",
+      "name": "친구와 사진 추억 나누기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_09",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_social_10",
+      "name": "서로 좋아하는 곡 소개하기",
+      "domain": "leisure",
+      "family": "social",
+      "experience_group": "leisure_social_10",
+      "aliases": [],
+      "tags": [
+        "함께",
+        "사교",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "together"
+      }
+    },
+    {
+      "id": "leisure_nature_01",
+      "name": "화분 잎 닦아 주기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_01",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_nature_02",
+      "name": "작은 화분 분갈이",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_02",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_03",
+      "name": "씨앗 심기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_03",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 30,
+        "cost_level": "low",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_04",
+      "name": "나뭇잎 모양 관찰하기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_04",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 20,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_05",
+      "name": "자연 관찰 일기 쓰기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_05",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 30,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "alone"
+      }
+    },
+    {
+      "id": "leisure_nature_06",
+      "name": "작은 꽃꽂이 하기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_06",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "집"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": true,
+        "duration_minutes": 45,
+        "cost_level": "medium",
+        "effort": "medium",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_07",
+      "name": "구름 모양 찾아보기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_07",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 15,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_08",
+      "name": "새 관찰하기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_08",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_09",
+      "name": "밤하늘 별 찾아보기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_09",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 45,
+        "cost_level": "free",
+        "effort": "low",
+        "company": "either"
+      }
+    },
+    {
+      "id": "leisure_nature_10",
+      "name": "식물원 둘러보기",
+      "domain": "leisure",
+      "family": "nature",
+      "experience_group": "leisure_nature_10",
+      "aliases": [],
+      "tags": [
+        "자연",
+        "관찰",
+        "외출"
+      ],
+      "attributes": {
+        "spicy": null,
+        "indoor": false,
+        "duration_minutes": 90,
+        "cost_level": "medium",
+        "effort": "low",
+        "company": "either"
+      }
+    }
+  ]
+}
