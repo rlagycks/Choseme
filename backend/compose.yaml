@@ -1,0 +1,44 @@
+name: gorumi
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: gorumi
+      POSTGRES_USER: gorumi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/init_local.py}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gorumi -d gorumi"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: .
+    environment:
+      GORUMI_DATABASE_URL: postgresql+psycopg://gorumi:${POSTGRES_PASSWORD}@db:5432/gorumi
+      GORUMI_LOCAL_TOKEN: ${GORUMI_LOCAL_TOKEN:?Run python3 scripts/init_local.py}
+      GORUMI_ENABLE_DEV_AUTH: ${GORUMI_ENABLE_DEV_AUTH:-true}
+      GORUMI_GOOGLE_CLIENT_ID: ${GORUMI_GOOGLE_CLIENT_ID:-}
+      GORUMI_KAKAO_APP_ID: ${GORUMI_KAKAO_APP_ID:-}
+      GORUMI_MODEL_ID: convaiinnovations/laya-multilingual
+      GORUMI_MODEL_REVISION: 814e3248ffd0f3498e61968341eb7ecf45c32446
+      GORUMI_MODEL_DEVICE: cpu
+    ports:
+      - "127.0.0.1:${GORUMI_PORT:-18080}:8000"
+    volumes:
+      - model_cache:/var/cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 600s
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  model_cache:
