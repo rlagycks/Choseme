@@ -72,7 +72,12 @@ def pii_env(tmp_path):
         headers = {"Authorization": f"Bearer {dev['access_token']}"}
         client.post(
             "/v1/pet",
-            json={"name": "고르미", "temperament": "calm", "answers": {}},
+            json={
+                "name": "고르미",
+                "temperament": "calm",
+                "answers": {},
+                "age_confirmed": True,
+            },
             headers=headers,
         )
         yield client, database, headers, recommender
@@ -108,8 +113,14 @@ def test_mask_pii_handles_none_and_all_pii_types():
         "031-123-4567",
         "064.1234.5678",
         "070 1234 5678",
+        "+82-10-1234-5678",
+        "+82 10 1234 5678",
+        "0507-1234-5678",
     ]:
         assert mask_pii(f"연락처:{phone}확인") == "연락처:[연락처]확인"
+
+    assert mask_pii("문의 +82-10-1234-5678") == "문의 [연락처]"
+    assert mask_pii("안심번호 0507-1234-5678 주세요") == "안심번호 [연락처] 주세요"
 
     assert mask_pii("주민번호 900101-1234567") == "주민번호 [개인정보]"
     assert mask_pii("주민번호9001012234567확인") == "주민번호[개인정보]확인"
@@ -121,6 +132,7 @@ def test_mask_pii_handles_none_and_all_pii_types():
 
     assert mask_pii("카드 1234-5678-9012-3456") == "카드 [결제정보]"
     assert mask_pii("카드 0212 3456 7890 1234") == "카드 [결제정보]"
+    assert mask_pii("카드 1234567890123456") == "카드 [결제정보]"
     assert mask_pii("번호 12345-5678-9012-3456") == "번호 12345-5678-9012-3456"
 
 

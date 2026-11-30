@@ -77,8 +77,8 @@ class PreferenceCorrection(Base):
     __tablename__ = "preference_corrections"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     owner_id: Mapped[str] = mapped_column(ForeignKey("accounts.id"), index=True)
-    taste_key: Mapped[str] = mapped_column(String(120))
-    label: Mapped[str] = mapped_column(String(200))
+    taste_key: Mapped[str] = mapped_column(String(512))
+    label: Mapped[str] = mapped_column(String(540))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     __table_args__ = (
         UniqueConstraint("owner_id", "taste_key", name="uq_correction_owner_key"),

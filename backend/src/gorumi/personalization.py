@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from datetime import UTC, datetime
 from importlib.resources import files
 
 from sqlalchemy import or_, select
 
 from gorumi.database import Conversation, RecommendationJob
+from gorumi.growth import kst_date
 from gorumi.product_models import (
     ConversationFeedback,
     DailyQuestion,
@@ -17,11 +17,6 @@ from gorumi.product_models import (
 )
 
 _INITIAL = json.loads(files("gorumi").joinpath("data/questions.json").read_text())["initial"]
-
-
-def _aware_iso(value: datetime) -> str:
-    aware = value.replace(tzinfo=UTC) if value.tzinfo is None else value
-    return aware.isoformat()
 
 
 def _taste_label(taste_key: str) -> str:
@@ -311,7 +306,7 @@ def learned_tastes(session, owner_id) -> dict:
         {
             "key": row.taste_key,
             "label": row.label,
-            "corrected_at": _aware_iso(row.created_at),
+            "corrected_at": kst_date(row.created_at),
         }
         for row in corrections
     ]

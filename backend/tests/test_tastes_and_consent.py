@@ -15,6 +15,7 @@ from alembic import command
 from gorumi.auth import VerifiedIdentity
 from gorumi.config import Settings
 from gorumi.database import Base, Conversation, Database, RecommendationJob
+from gorumi.growth import kst_date
 from gorumi.main import create_app
 from gorumi.personalization import learned_tastes, preference_context
 from gorumi.product_models import DailyQuestion, GrowthEvent, Pet, PreferenceCorrection
@@ -109,6 +110,14 @@ def wait_job(client, request_id, headers):
 def test_age_confirmation_and_consent_lifecycle(env):
     client, database, headers, now, _, owner_id, _ = env
 
+    # Must provide age_confirmed (no implicit default)
+    missing_age = client.post(
+        "/v1/pet",
+        json={"name": "고르미", "temperament": "calm", "answers": {}},
+        headers=headers,
+    )
+    assert missing_age.status_code == 422
+
     # Must confirm age >= 14
     rejected = client.post(
         "/v1/pet",
@@ -134,10 +143,15 @@ def test_age_confirmation_and_consent_lifecycle(env):
         == 409
     )
 
-    # Create pet with defaults (backward compatible)
+    # Create pet with required age_confirmed and default shared_training_consent=False
     created = client.post(
         "/v1/pet",
-        json={"name": "고르미", "temperament": "calm", "answers": {}},
+        json={
+            "name": "고르미",
+            "temperament": "calm",
+            "answers": {},
+            "age_confirmed": True,
+        },
         headers=headers,
     )
     assert created.status_code == 200
@@ -197,7 +211,12 @@ def test_learned_tastes_threshold_evidence_meanings_and_removal(env):
     # Baby stage, 0 score, temperament calm -> empty tastes, never inferred from temperament
     client.post(
         "/v1/pet",
-        json={"name": "고르미", "temperament": "calm", "answers": {"meal": "warm"}},
+        json={
+            "name": "고르미",
+            "temperament": "calm",
+            "answers": {"meal": "warm"},
+            "age_confirmed": True,
+        },
         headers=headers,
     )
     initial_only = client.get("/v1/tastes", headers=headers)
@@ -360,7 +379,12 @@ def test_taste_correction_restore_and_account_purge(env):
 
     client.post(
         "/v1/pet",
-        json={"name": "고르미", "temperament": "calm", "answers": {"meal": "warm"}},
+        json={
+            "name": "고르미",
+            "temperament": "calm",
+            "answers": {"meal": "warm"},
+            "age_confirmed": True,
+        },
         headers=headers,
     )
     rid = str(uuid4())
@@ -406,7 +430,7 @@ def test_taste_correction_restore_and_account_purge(env):
     assert all(item["key"] != "tag:따뜻한" for item in body["tastes"])
     assert len(body["corrected"]) == 1
     assert body["corrected"][0]["key"] == "tag:따뜻한"
-    assert "+00:00" in body["corrected"][0]["corrected_at"]
+    assert body["corrected"][0]["corrected_at"] == kst_date(now[0])
 
     # Idempotent repeat does not duplicate
     repeat = client.post(
@@ -532,3 +556,67 @@ def test_alembic_0004_columns_and_table_exist(tmp_path, monkeypatch):
         db.engine.dispose()
 
     command.upgrade(cfg, "head")
+
+
+def test_long_multiline_free_text_taste_correction_and_restore(env):
+    client, _, headers, _, _, _, _ = env
+
+    client.post(
+        "/v1/pet",
+        json={
+            "name": "고르미",
+            "temperament": "calm",
+            "answers": {},
+            "age_confirmed": True,
+        },
+        headers=headers,
+    )
+
+    line = "비 오는 날에는 따뜻한 국물 요리와 조용한 산책이 좋아요"
+    long_multiline = "\n".join([line] * 4) + "\n" + "가" * (250 - 4 * (len(line) + 1))
+    assert len(long_multiline) == 250
+    assert "\n" in long_multiline
+
+    # Submit the same 250-char multi-line free-text answer across two conversations
+    for i in range(2):
+        rid = str(uuid4())
+        conv = client.post(
+            "/v1/conversations",
+            json={"request_id": rid, "message": f"오늘 추천 {i}"},
+            headers=headers,
+        ).json()
+        cid = conv["conversation_id"]
+        wait_job(client, rid, headers)
+        res = client.put(
+            f"/v1/conversations/{cid}/actual-choice",
+            json={"value": long_multiline},
+            headers=headers,
+        )
+        assert res.status_code == 200
+
+    tastes_res = client.get("/v1/tastes", headers=headers)
+    assert tastes_res.status_code == 200
+    expected_key = f"name:{long_multiline}"
+    matching = [item for item in tastes_res.json()["tastes"] if item["key"] == expected_key]
+    assert len(matching) == 1
+    expected_label = matching[0]["label"]
+
+    # Correct the long multi-line taste -> 200 and excluded from tastes
+    corrected = client.post(
+        "/v1/tastes/corrections",
+        json={"key": expected_key, "label": expected_label},
+        headers=headers,
+    )
+    assert corrected.status_code == 200
+    assert all(item["key"] != expected_key for item in corrected.json()["tastes"])
+    assert any(item["key"] == expected_key for item in corrected.json()["corrected"])
+
+    # Restore cleanly -> back in tastes
+    restored = client.delete(
+        "/v1/tastes/corrections",
+        params={"key": expected_key},
+        headers=headers,
+    )
+    assert restored.status_code == 200
+    assert restored.json()["corrected"] == []
+    assert any(item["key"] == expected_key for item in restored.json()["tastes"])

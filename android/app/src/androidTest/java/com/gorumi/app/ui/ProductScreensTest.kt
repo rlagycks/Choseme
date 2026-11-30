@@ -200,6 +200,21 @@ class ProductScreensTest {
         assertEquals(ProductEvent.Logout, productEvents.last())
     }
 
+    @Test fun tastesLoadingHidesEmptyPlaceholderUntilLoaded() {
+        val productState = ProductUiState(
+            route = ProductRoute.TASTES,
+            pet = PetUi("고르미", "calm", "baby", 0, 0),
+            loading = true,
+            tastesLoaded = false,
+            learnedTastes = emptyList(),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, {}) }
+
+        compose.onNodeWithTag("tastes_loading").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("tastes_learning_empty").assertDoesNotExist()
+    }
+
     @Test fun tastesEmptyShowsLearningPlaceholder() {
         val productState = ProductUiState(
             route = ProductRoute.TASTES,

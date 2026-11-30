@@ -112,7 +112,13 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 updateVisibility(); refreshProfile()
             }
             ProductEvent.OpenTastes -> runOperation {
-                mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.TASTES, notice = null)
+                mutableProduct.value = mutableProduct.value.copy(
+                    route = ProductRoute.TASTES,
+                    notice = null,
+                    tastesLoaded = false,
+                    learnedTastes = emptyList(),
+                    correctedTastes = emptyList(),
+                )
                 updateVisibility()
                 mutableProduct.value = api().learnedTastes().applyTo(mutableProduct.value)
             }

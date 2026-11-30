@@ -347,7 +347,9 @@ private fun TastesContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    if (state.learnedTastes.isEmpty()) {
+    if (state.loading && !state.tastesLoaded) {
+        Text("배운 취향을 불러오고 있어요", color = QuietInk, modifier = Modifier.testTag("tastes_loading"))
+    } else if (!state.loading && state.error == null && state.learnedTastes.isEmpty()) {
         SoftCard(modifier = Modifier.testTag("tastes_learning_empty")) {
             Text("아직 알아가는 중이에요", style = MaterialTheme.typography.titleMedium)
             Text("오늘의 질문과 대화가 조금 더 쌓이면 펫이 배운 취향과 근거를 보여줄게요.", color = QuietInk, style = MaterialTheme.typography.bodyMedium)

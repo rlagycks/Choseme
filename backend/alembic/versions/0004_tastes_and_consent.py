@@ -31,8 +31,8 @@ def upgrade():
         "preference_corrections",
         sa.Column("id", sa.String(36), primary_key=True),
         sa.Column("owner_id", sa.String(36), sa.ForeignKey("accounts.id"), nullable=False),
-        sa.Column("taste_key", sa.String(120), nullable=False),
-        sa.Column("label", sa.String(200), nullable=False),
+        sa.Column("taste_key", sa.String(512), nullable=False),
+        sa.Column("label", sa.String(540), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.UniqueConstraint("owner_id", "taste_key", name="uq_correction_owner_key"),
     )
