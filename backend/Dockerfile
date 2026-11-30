@@ -6,11 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy \
     TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=2
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --extra model --no-dev --no-install-project
+RUN uv sync --locked --extra model --no-dev --no-install-project
 COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./
-RUN uv sync --frozen --extra model --no-dev && \
+RUN uv sync --locked --extra model --no-dev && \
     useradd --uid 10001 --create-home gorumi && \
     mkdir -p /var/cache/huggingface && chown -R gorumi:gorumi /var/cache/huggingface
 ENV PATH="/app/.venv/bin:$PATH"
