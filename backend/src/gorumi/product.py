@@ -267,7 +267,10 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             return learned_tastes(session, owner_id)
 
     @router.delete("/tastes/corrections")
-    def delete_taste_correction(key: str = Query(...), owner_id: str = owner):
+    def delete_taste_correction(
+        key: str = Query(..., min_length=3, max_length=512, pattern=r"(?s)^(tag|name):.+$"),
+        owner_id: str = owner,
+    ):
         with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             require_pet(session, owner_id)

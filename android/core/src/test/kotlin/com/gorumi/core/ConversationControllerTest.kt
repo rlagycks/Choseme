@@ -628,6 +628,42 @@ class ConversationControllerTest {
         assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
     }
 
+    @Test fun `forgetConversation clears error when forgetting non-current conversation whose pending poll failed`() = runTest {
+        val req1 = PendingRequest("conv-1", RequestPayload("req-1", message = "질문 1"), "질문 1")
+        val req2 = PendingRequest("conv-2", RequestPayload("req-2", message = "질문 2"), "질문 2")
+        val store = MemoryStore(
+            SessionSnapshot(
+                currentConversationId = "conv-2",
+                draft = "유지할 초안",
+                pending = req1,
+                lastRequest = req1,
+                conversations = listOf(
+                    ConversationRecord("conv-1", "질문 1", listOf(ConversationTurn("질문 1", job("req-1", "conv-1", JobStatus.QUEUED), req1))),
+                    ConversationRecord("conv-2", "질문 2", listOf(ConversationTurn("질문 2", job("req-2", "conv-2", JobStatus.SUCCEEDED), req2))),
+                ),
+            ),
+        )
+        val repository = FakeRepository().apply {
+            lookupError = java.net.SocketTimeoutException("poll timed out")
+        }
+        val controller = controller(repository, store)
+        assertNotNull(controller.state.value.error)
+        assertEquals("conv-2", controller.state.value.conversationId)
+        assertTrue(controller.state.value.hasPendingRequest)
+
+        controller.forgetConversation("conv-1")
+        runCurrent()
+
+        assertNull(controller.state.value.error)
+        assertFalse(controller.state.value.isBusy)
+        assertFalse(controller.state.value.hasPendingRequest)
+        assertEquals("conv-2", controller.state.value.conversationId)
+        assertEquals("유지할 초안", controller.state.value.draft)
+        assertNull(store.snapshot.pending)
+        assertNull(store.snapshot.lastRequest)
+        assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
+    }
+
     companion object {
         private fun job(id: String, conversation: String, status: JobStatus) = RecommendationJob(
             requestId = id, conversationId = conversation, status = status,

@@ -222,7 +222,7 @@ class ConversationController(
         if (wasCurrent) clearDraftIfUnchanged(revision)
         render(
             isBusy = if (cancelsOperation) false else state.value.isBusy,
-            error = if (wasCurrent) null else state.value.error,
+            error = if (cancelsOperation) null else state.value.error,
         )
     }
 
