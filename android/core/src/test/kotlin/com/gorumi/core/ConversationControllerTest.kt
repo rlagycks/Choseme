@@ -32,13 +32,14 @@ class ConversationControllerTest {
         var lookupError: Exception? = null
         var status = JobStatus.SUCCEEDED
         var lookupStatus = JobStatus.SUCCEEDED
+        var nextConversationId = "conversation"
         var beforeSubmit: ((PendingRequest) -> Unit)? = null
         override suspend fun ready() = Readiness("ready")
         override suspend fun submit(request: PendingRequest): RecommendationJob {
             submissions += request
             beforeSubmit?.invoke(request)
             submitError?.let { throw it }
-            return job(request.payload.requestId, request.conversationId ?: "conversation", status)
+            return job(request.payload.requestId, request.conversationId ?: nextConversationId, status)
         }
         override suspend fun getRequest(requestId: String): RecommendationJob {
             lookups += requestId
@@ -405,6 +406,148 @@ class ConversationControllerTest {
         assertEquals(2, repository.submissions.size)
         assertEquals(conditions, repository.submissions.last().payload.message)
         assertNull(repository.submissions.last().payload.candidates)
+    }
+
+    @Test fun `forgetConversation on active conversation clears state and persists snapshot`() = runTest {
+        val repository = FakeRepository()
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        repository.submitError = IOException("network")
+        controller.another()
+        runCurrent()
+        controller.updateDraft("추가 조건")
+        runCurrent()
+        assertEquals("conversation", controller.state.value.conversationId)
+        assertNull(controller.state.value.latestJob)
+        assertNotNull(controller.state.value.previousRecommendation)
+        assertEquals(1, controller.state.value.history.size)
+        assertTrue(controller.state.value.hasPendingRequest)
+        assertNotNull(store.snapshot.lastRequest)
+
+        controller.forgetConversation("conversation")
+        runCurrent()
+
+        assertNull(controller.state.value.conversationId)
+        assertNull(controller.state.value.latestJob)
+        assertNull(controller.state.value.previousRecommendation)
+        assertTrue(controller.state.value.history.isEmpty())
+        assertEquals("", controller.state.value.draft)
+        assertFalse(controller.state.value.hasPendingRequest)
+        assertNull(controller.state.value.error)
+        assertTrue(controller.state.value.conversations.isEmpty())
+        assertNull(store.snapshot.currentConversationId)
+        assertEquals("", store.snapshot.draft)
+        assertNull(store.snapshot.pending)
+        assertNull(store.snapshot.lastRequest)
+        assertTrue(store.snapshot.conversations.isEmpty())
+    }
+
+    @Test fun `forgetConversation on non-active conversation preserves active state and draft`() = runTest {
+        val repository = FakeRepository().apply { nextConversationId = "conv-1" }
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("첫 번째 질문")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.newConversation()
+        runCurrent()
+        repository.nextConversationId = "conv-2"
+        controller.updateDraft("두 번째 질문")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        controller.updateDraft("작성 중인 초안")
+        runCurrent()
+
+        controller.forgetConversation("conv-1")
+        runCurrent()
+
+        assertEquals("conv-2", controller.state.value.conversationId)
+        assertEquals("작성 중인 초안", controller.state.value.draft)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+        assertEquals(1, controller.state.value.history.size)
+        assertEquals(listOf("conv-2"), controller.state.value.conversations.map { it.conversationId })
+        assertEquals("conv-2", store.snapshot.currentConversationId)
+        assertEquals("작성 중인 초안", store.snapshot.draft)
+        assertEquals("두 번째 질문", store.snapshot.lastRequest?.payload?.message)
+        assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
+    }
+
+    @Test fun `forgetConversation on active pending polling conversation stops polling and clears busy and pending`() = runTest {
+        val repository = FakeRepository().apply { status = JobStatus.QUEUED }
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("음식 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertTrue(controller.state.value.isBusy)
+        assertTrue(controller.state.value.hasPendingRequest)
+
+        controller.forgetConversation("conversation")
+        runCurrent()
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertTrue(repository.lookups.isEmpty())
+        assertFalse(controller.state.value.isBusy)
+        assertFalse(controller.state.value.hasPendingRequest)
+        assertNull(controller.state.value.conversationId)
+        assertNull(store.snapshot.pending)
+        assertNull(store.snapshot.lastRequest)
+        assertTrue(store.snapshot.conversations.isEmpty())
+    }
+
+    @Test fun `forgetConversation clears non-active pending and lastRequest for forgotten id`() = runTest {
+        val req1 = PendingRequest("conv-1", RequestPayload("req-1", message = "질문 1"), "질문 1")
+        val req2 = PendingRequest("conv-2", RequestPayload("req-2", message = "질문 2"), "질문 2")
+        val store = MemoryStore(
+            SessionSnapshot(
+                currentConversationId = "conv-2",
+                draft = "유지할 초안",
+                pending = req1,
+                lastRequest = req1,
+                conversations = listOf(
+                    ConversationRecord("conv-1", "질문 1", listOf(ConversationTurn("질문 1", job("req-1", "conv-1", JobStatus.QUEUED), req1))),
+                    ConversationRecord("conv-2", "질문 2", listOf(ConversationTurn("질문 2", job("req-2", "conv-2", JobStatus.SUCCEEDED), req2))),
+                ),
+            ),
+        )
+        val controller = ConversationController(FakeRepository(), store, backgroundScope, 100)
+        runCurrent()
+
+        controller.forgetConversation("conv-1")
+        runCurrent()
+
+        assertEquals("conv-2", store.snapshot.currentConversationId)
+        assertEquals("유지할 초안", store.snapshot.draft)
+        assertNull(store.snapshot.pending)
+        assertNull(store.snapshot.lastRequest)
+        assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
+        assertFalse(controller.state.value.hasPendingRequest)
+    }
+
+    @Test fun `forgetConversation reports storage error when persistence fails`() = runTest {
+        val repository = FakeRepository()
+        val store = MemoryStore()
+        val controller = controller(repository, store)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        store.failSave = true
+
+        controller.forgetConversation("conversation")
+        runCurrent()
+
+        assertEquals("storage", controller.state.value.error?.code)
+        assertFalse(controller.state.value.isBusy)
+        assertEquals(listOf("conversation"), store.snapshot.conversations.map { it.conversationId })
     }
 
     companion object {

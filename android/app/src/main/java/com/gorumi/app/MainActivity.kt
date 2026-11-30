@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -35,6 +36,9 @@ import com.gorumi.app.ui.AppEvent
 import com.gorumi.app.ui.AppTab
 import com.gorumi.app.ui.GorumiApp
 import com.gorumi.app.ui.GorumiTheme
+import com.gorumi.app.ui.ProductEvent
+import com.gorumi.app.ui.ProductRoute
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +50,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val model: GorumiViewModel = viewModel()
             val state by model.ui.collectAsStateWithLifecycle()
+            val product by model.product.collectAsStateWithLifecycle()
             val connection by model.connection.collectAsStateWithLifecycle()
+            val scope = rememberCoroutineScope()
             DisposableEffect(model, lifecycle) {
                 val observer = LifecycleEventObserver { _, event ->
                     when (event) {
@@ -59,10 +65,41 @@ class MainActivity : ComponentActivity() {
                 model.onForeground(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
                 onDispose { lifecycle.removeObserver(observer); model.onForeground(false) }
             }
-            BackHandler(enabled = state.tab != AppTab.HOME && !connection.visible) {
-                model.onEvent(AppEvent.SelectTab(AppTab.HOME))
+            val handleSubRouteBack = !connection.visible && product.route in setOf(
+                ProductRoute.DAILY_LIST,
+                ProductRoute.DAILY_DETAIL,
+                ProductRoute.DAILY_HISTORY,
+                ProductRoute.INITIAL_QUESTIONS,
+                ProductRoute.ACCOUNT,
+            )
+            val handleTabBack = !connection.visible && product.route == ProductRoute.MAIN && state.tab != AppTab.HOME
+            BackHandler(enabled = handleSubRouteBack || handleTabBack) {
+                if (handleSubRouteBack) model.onProductEvent(ProductEvent.Back)
+                else model.onEvent(AppEvent.SelectTab(AppTab.HOME))
             }
-            GorumiApp(state, model::onEvent)
+            val handleProductEvent: (ProductEvent) -> Unit = { event ->
+                when (event) {
+                    is ProductEvent.OAuth -> scope.launch {
+                        model.oauth(
+                            event = event,
+                            tokenProvider = { nonce ->
+                                OAuthBridge.token(
+                                    activity = this@MainActivity,
+                                    provider = event.provider,
+                                    nonce = nonce,
+                                    reauthenticate = event.action != "login",
+                                )
+                            },
+                            onDeleted = { OAuthBridge.clear(this@MainActivity) },
+                        )
+                    }
+                    ProductEvent.Logout -> scope.launch {
+                        model.logout { OAuthBridge.clear(this@MainActivity) }
+                    }
+                    else -> model.onProductEvent(event)
+                }
+            }
+            GorumiApp(state, model::onEvent, product, handleProductEvent)
             if (connection.visible && BuildConfig.DEBUG) {
                 GorumiTheme { ConnectionDialog(connection, model::saveConnection, model::dismissSettings) }
             }
