@@ -276,4 +276,59 @@ class ProductScreensTest {
         compose.onNodeWithTag("account_training_consent").performScrollTo().performClick()
         assertEquals(ProductEvent.UpdateConsent(true), productEvents.last())
     }
+
+    @Test fun dailyListRendersProgressHandlesEnabledAndDisabledItems() {
+        val productEvents = mutableListOf<ProductEvent>()
+        val productState = ProductUiState(
+            route = ProductRoute.DAILY_LIST,
+            dailyDate = "2026-11-30",
+            todayCompleted = 1,
+            todayTotal = 3,
+            dailyQuestions = listOf(
+                DailySummaryUi(
+                    id = "q1",
+                    providedDate = "2026-11-30",
+                    prompt = "오늘 점심은?",
+                    completed = false,
+                    deleted = false,
+                ),
+                DailySummaryUi(
+                    id = "q2",
+                    providedDate = "2026-11-30",
+                    prompt = "오늘 간식은?",
+                    completed = false,
+                    deleted = true,
+                ),
+            ),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, productEvents::add) }
+
+        compose.onNodeWithTag("daily_progress").assertIsDisplayed()
+        compose.onNodeWithTag("daily_q2").assertIsNotEnabled()
+        compose.onNodeWithTag("daily_q1").assertIsEnabled().performClick()
+        assertEquals(ProductEvent.OpenDaily("q1"), productEvents.last())
+    }
+
+    @Test fun dailyHistoryRendersProvidedDateAndCardAndEmitsOpenDaily() {
+        val productEvents = mutableListOf<ProductEvent>()
+        val productState = ProductUiState(
+            route = ProductRoute.DAILY_HISTORY,
+            dailyHistory = listOf(
+                DailySummaryUi(
+                    id = "q1",
+                    providedDate = "2026-11-29",
+                    prompt = "어제 저녁은?",
+                    completed = true,
+                    deleted = false,
+                ),
+            ),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, productEvents::add) }
+
+        compose.onNodeWithText("2026-11-29").assertIsDisplayed()
+        compose.onNodeWithTag("daily_q1").assertIsDisplayed().assertIsEnabled().performClick()
+        assertEquals(ProductEvent.OpenDaily("q1"), productEvents.last())
+    }
 }

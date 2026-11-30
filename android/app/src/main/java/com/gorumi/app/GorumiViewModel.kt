@@ -48,6 +48,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
     private var operation: Job? = null
     private var feedbackJob: Job? = null
     private val draftSaveJobs = mutableMapOf<String, Job>()
+    private val pendingDraftWrites = mutableMapOf<String, suspend (AccountDraftStore) -> Unit>()
     private var generation = 0
     private var lastJobKey: String? = null
     private var serverConversations: List<ServerConversation>? = null
@@ -297,7 +298,9 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
     }
     fun onForeground(value: Boolean) {
         val resumed = value && !foreground
+        val backgrounded = !value && foreground
         foreground = value; updateVisibility()
+        if (backgrounded) flushAllDraftSaves()
         if (resumed && session != null && mutableProduct.value.pet != null) refreshInBackground()
     }
     private fun updateVisibility() {
@@ -416,7 +419,10 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         feedbackJob = viewModelScope.launch {
             try {
                 val response = currentApi.feedback(id)
-                val draft = if (loadDraft) drafts?.readDraft("actual", id) else null
+                val draft = if (loadDraft) {
+                    flushDraftSave("actual:$id")
+                    drafts?.readDraft("actual", id)
+                } else null
                 if (ticket == generation && controller?.state?.value?.conversationId == id) {
                     mutableProduct.value = response.applyTo(mutableProduct.value).let { if (loadDraft) it.copy(actualChoiceDraft = draft?.ifEmpty { response.actualChoice.orEmpty() } ?: response.actualChoice.orEmpty()) else it }
                 }
@@ -456,6 +462,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.DAILY_DETAIL, dailyDetail = null, dailyAnswerDraft = "")
         updateVisibility()
         val detail = api().openDaily(id)
+        flushDraftSave("daily:$id")
         val draft = draftStore?.readDraft("daily", id).orEmpty()
         mutableProduct.value = mutableProduct.value.copy(dailyDetail = detail.toUi(), serverDate = detail.serverDate, dailyAnswerDraft = draft.ifEmpty { detail.answer.orEmpty() })
     }
@@ -502,10 +509,12 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         val store = draftStore ?: return
         val ticket = generation
         draftSaveJobs.remove(key)?.cancel()
+        pendingDraftWrites[key] = block
         draftSaveJobs[key] = viewModelScope.launch {
             val currentJob = coroutineContext[Job]
             try {
                 delay(delayMs)
+                if (pendingDraftWrites[key] === block) pendingDraftWrites.remove(key)
                 block(store)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -516,12 +525,49 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
         }
     }
+    private suspend fun flushDraftSave(key: String) {
+        draftSaveJobs.remove(key)?.cancel()
+        val pending = pendingDraftWrites.remove(key) ?: return
+        val store = draftStore ?: return
+        val ticket = generation
+        try {
+            pending(store)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(error = "입력을 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.")
+        }
+    }
+    private fun flushAllDraftSaves() {
+        val writes = pendingDraftWrites.values.toList()
+        pendingDraftWrites.clear()
+        draftSaveJobs.values.forEach { it.cancel() }
+        draftSaveJobs.clear()
+        if (writes.isEmpty() || draftStore == null) return
+        val store = draftStore ?: return
+        val ticket = generation
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                writes.forEach { write ->
+                    try {
+                        write(store)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(error = "입력을 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.")
+                    }
+                }
+            }
+        }
+    }
     private fun cancelDraftSave(key: String) {
         draftSaveJobs.remove(key)?.cancel()
+        pendingDraftWrites.remove(key)
     }
     private fun cancelAllDraftSaves() {
         draftSaveJobs.values.forEach { it.cancel() }
         draftSaveJobs.clear()
+        pendingDraftWrites.clear()
     }
     private fun api() = requireNotNull(repository)
     private fun showError(error: Exception) {

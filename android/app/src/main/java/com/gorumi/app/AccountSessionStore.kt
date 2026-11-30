@@ -7,6 +7,10 @@ import android.util.AtomicFile
 import com.gorumi.app.ui.OnboardingUi
 import com.gorumi.core.AuthSession
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher
@@ -17,6 +21,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -69,42 +81,79 @@ class AccountSessionStore(context: Context) {
 fun accountNamespace(baseUrl: String, userId: String): String = MessageDigest.getInstance("SHA-256")
     .digest("account\n$baseUrl\n$userId".toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
-class AccountDraftStore(file: File) {
-    private val file = AtomicFile(file)
+class AccountDraftStore(private val file: File) {
     private val mutex = Mutex()
-    private var content = JSONObject()
+    private var content: MutableMap<String, JsonElement> = mutableMapOf()
     suspend fun load(): OnboardingUi = mutex.withLock {
         withContext(Dispatchers.IO) {
-            if (file.baseFile.exists()) content = JSONObject(file.openRead().bufferedReader().use { it.readText() })
-            val answers = content.optJSONObject("answers") ?: JSONObject()
+            val backup = File("${file.path}.bak")
+            val source = when {
+                file.exists() -> file
+                backup.exists() -> backup
+                else -> null
+            }
+            if (source != null) {
+                content = Json.parseToJsonElement(source.readText(Charsets.UTF_8)).jsonObject.toMutableMap()
+            }
+            val answers = content["answers"] as? JsonObject
             OnboardingUi(
-                step = content.optInt("step"),
-                name = content.optString("name"),
-                temperament = content.optString("temperament"),
-                answers = answers.keys().asSequence().associateWith { answers.getString(it) },
-                ageConfirmed = content.optBoolean("ageConfirmed", false),
-                sharedTrainingConsent = content.optBoolean("sharedTrainingConsent", false),
+                step = (content["step"] as? JsonPrimitive)?.intOrNull ?: 0,
+                name = (content["name"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                temperament = (content["temperament"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                answers = answers?.mapValues { (_, v) -> (v as? JsonPrimitive)?.contentOrNull.orEmpty() } ?: emptyMap(),
+                ageConfirmed = (content["ageConfirmed"] as? JsonPrimitive)?.booleanOrNull ?: false,
+                sharedTrainingConsent = (content["sharedTrainingConsent"] as? JsonPrimitive)?.booleanOrNull ?: false,
             )
         }
     }
     suspend fun saveOnboarding(value: OnboardingUi) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            content.put("step", value.step).put("name", value.name).put("temperament", value.temperament)
-                .put("answers", JSONObject(value.answers))
-                .put("ageConfirmed", value.ageConfirmed)
-                .put("sharedTrainingConsent", value.sharedTrainingConsent)
-            atomicWrite(file, content.toString().toByteArray(Charsets.UTF_8))
+            content["step"] = JsonPrimitive(value.step)
+            content["name"] = JsonPrimitive(value.name)
+            content["temperament"] = JsonPrimitive(value.temperament)
+            content["answers"] = JsonObject(value.answers.mapValues { (_, v) -> JsonPrimitive(v) })
+            content["ageConfirmed"] = JsonPrimitive(value.ageConfirmed)
+            content["sharedTrainingConsent"] = JsonPrimitive(value.sharedTrainingConsent)
+            atomicWriteFile(file, JsonObject(content).toString().toByteArray(Charsets.UTF_8))
         }
     }
-    suspend fun readDraft(kind: String, id: String): String = mutex.withLock { content.optJSONObject(kind)?.optString(id).orEmpty() }
+    suspend fun readDraft(kind: String, id: String): String = mutex.withLock {
+        ((content[kind] as? JsonObject)?.get(id) as? JsonPrimitive)?.contentOrNull.orEmpty()
+    }
     suspend fun saveDraft(kind: String, id: String, value: String) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val values = content.optJSONObject(kind) ?: JSONObject()
-            values.put(id, value); content.put(kind, values)
-            atomicWrite(file, content.toString().toByteArray(Charsets.UTF_8))
+            val values = (content[kind] as? JsonObject)?.toMutableMap() ?: mutableMapOf()
+            values[id] = JsonPrimitive(value)
+            content[kind] = JsonObject(values)
+            atomicWriteFile(file, JsonObject(content).toString().toByteArray(Charsets.UTF_8))
         }
     }
-    suspend fun clear() = mutex.withLock { withContext(Dispatchers.IO) { content = JSONObject(); file.delete() } }
+    suspend fun clear() = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            content.clear()
+            file.delete()
+            File("${file.path}.bak").delete()
+        }
+    }
+}
+
+private fun atomicWriteFile(target: File, bytes: ByteArray) {
+    val parent = target.parentFile
+    parent?.mkdirs()
+    val temp = File.createTempFile(target.name, ".tmp", parent)
+    try {
+        FileOutputStream(temp).use { out ->
+            out.write(bytes)
+            out.fd.sync()
+        }
+        try {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    } finally {
+        if (temp.exists()) temp.delete()
+    }
 }
 
 private fun atomicWrite(file: AtomicFile, bytes: ByteArray) {

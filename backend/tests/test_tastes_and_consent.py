@@ -409,11 +409,27 @@ def test_taste_correction_restore_and_account_purge(env):
     score_before = client.get("/v1/profile", headers=headers).json()["pet"]["score"]
     assert score_before == 4  # 1 initial + 3 ask
 
-    # Invalid correction key returns 422
+    # Invalid correction key returns 422 on both POST and DELETE
     assert (
         client.post(
             "/v1/tastes/corrections",
             json={"key": "invalid:따뜻한", "label": "bad"},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.delete(
+            "/v1/tastes/corrections",
+            params={"key": "invalid"},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.delete(
+            "/v1/tastes/corrections",
+            params={"key": "invalid:따뜻한"},
             headers=headers,
         ).status_code
         == 422

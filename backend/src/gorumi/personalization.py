@@ -180,10 +180,12 @@ def _load_daily_and_feedback(session, owner_id):
     feedback = list(
         session.scalars(
             select(ConversationFeedback)
+            .join(Conversation, Conversation.id == ConversationFeedback.conversation_id)
             .where(
                 ConversationFeedback.owner_id == owner_id,
                 ConversationFeedback.learning_included.is_(True),
             )
+            .order_by(Conversation.created_at.desc(), ConversationFeedback.conversation_id.desc())
             .limit(100)
         )
     )
