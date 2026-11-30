@@ -13,11 +13,16 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Connection configuration is development-only; signed-in account credentials live separately.
 data class ConnectionUiState(val visible: Boolean = false, val current: ConnectionSettings? = null, val saving: Boolean = false, val error: String? = null)
@@ -42,13 +47,16 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
     private var draftStore: AccountDraftStore? = null
     private var operation: Job? = null
     private var feedbackJob: Job? = null
+    private val draftSaveJobs = mutableMapOf<String, Job>()
     private var generation = 0
     private var lastJobKey: String? = null
     private var serverConversations: List<ServerConversation>? = null
 
     init {
         val initial = runCatching {
-            settingsStore.load() ?: BuildConfig.API_URL.takeIf(String::isNotBlank)?.let { ConnectionSettings(it.trimEnd('/') + "/", "") }
+            settingsStore.load() ?: BuildConfig.API_URL.takeIf(String::isNotBlank)?.let {
+                ConnectionSettings(validateBaseUrl(it, BuildConfig.DEBUG), "")
+            }
         }
         val value = initial.getOrNull()
         if (value != null) configure(value)
@@ -98,7 +106,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
             ProductEvent.OpenDailyList -> runOperation {
                 mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.DAILY_LIST, dailyDetail = null)
-                updateVisibility(); refreshDaily(); refreshProfile()
+                updateVisibility(); refreshDailyAndProfile()
             }
             is ProductEvent.OpenDaily -> runOperation { openDaily(event.id) }
             ProductEvent.OpenDailyHistory -> runOperation {
@@ -128,13 +136,14 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
             is ProductEvent.OnboardingDraftChanged -> {
                 mutableProduct.value = mutableProduct.value.copy(onboarding = event.value)
-                saveDraft { it.saveOnboarding(event.value) }
+                saveDraft("onboarding") { it.saveOnboarding(event.value) }
             }
             is ProductEvent.CreatePet -> runOperation {
                 val result = api().createPet(CreatePet(event.name.trim(), event.temperament, event.answers, event.ageConfirmed, event.sharedTrainingConsent))
                 mutableProduct.value = result.applyTo(mutableProduct.value).copy(route = ProductRoute.MAIN)
+                cancelDraftSave("onboarding")
                 draftStore?.saveOnboarding(OnboardingUi())
-                connectConversation(); refreshDaily(); refreshRecords(); updateVisibility()
+                connectConversation(); refreshSummary(includeProfile = false); updateVisibility()
             }
             is ProductEvent.RenamePet -> runOperation { mutableProduct.value = api().renamePet(event.name.trim()).applyTo(mutableProduct.value) }
             is ProductEvent.InitialAnswer -> runOperation { mutableProduct.value = api().initialAnswer(event.id, event.optionId).applyTo(mutableProduct.value) }
@@ -149,7 +158,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
             is ProductEvent.DailyDraftChanged -> {
                 mutableProduct.value = mutableProduct.value.copy(dailyAnswerDraft = event.text)
-                mutableProduct.value.dailyDetail?.id?.let { id -> saveDraft { it.saveDraft("daily", id, event.text) } }
+                mutableProduct.value.dailyDetail?.id?.let { id -> saveDraft("daily:$id") { it.saveDraft("daily", id, event.text) } }
             }
             is ProductEvent.SaveDailyReaction -> runOperation {
                 val id = requireNotNull(mutableProduct.value.dailyDetail?.id)
@@ -157,20 +166,23 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 mutableProduct.value = mutableProduct.value.copy(dailyDetail = next.toUi(), serverDate = next.serverDate)
                 if (event.kind == "answer" && mutableProduct.value.dailyAnswerDraft == event.value.orEmpty()) {
                     mutableProduct.value = mutableProduct.value.copy(dailyAnswerDraft = next.answer.orEmpty())
+                    cancelDraftSave("daily:$id")
                     draftStore?.saveDraft("daily", id, next.answer.orEmpty())
                 }
-                refreshProfile(); refreshDaily()
+                refreshDailyAndProfile()
             }
             is ProductEvent.ToggleDailyLearning -> runOperation {
                 val id = requireNotNull(mutableProduct.value.dailyDetail?.id)
                 mutableProduct.value = mutableProduct.value.copy(dailyDetail = api().dailyLearning(id, event.included).toUi())
-                refreshProfile(); refreshDaily()
+                refreshDailyAndProfile()
             }
             ProductEvent.DeleteDaily -> runOperation {
                 val id = requireNotNull(mutableProduct.value.dailyDetail?.id)
-                api().deleteDaily(id); draftStore?.saveDraft("daily", id, "")
+                api().deleteDaily(id)
+                cancelDraftSave("daily:$id")
+                draftStore?.saveDraft("daily", id, "")
                 mutableProduct.value = mutableProduct.value.copy(dailyDetail = null, route = ProductRoute.DAILY_LIST)
-                refreshProfile(); refreshDaily()
+                refreshDailyAndProfile()
             }
             is ProductEvent.RateRecommendation -> runOperation {
                 val id = requireNotNull(controller?.state?.value?.conversationId)
@@ -179,7 +191,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
             is ProductEvent.ActualChoiceDraftChanged -> {
                 mutableProduct.value = mutableProduct.value.copy(actualChoiceDraft = event.text)
-                controller?.state?.value?.conversationId?.let { id -> saveDraft { it.saveDraft("actual", id, event.text) } }
+                controller?.state?.value?.conversationId?.let { id -> saveDraft("actual:$id") { it.saveDraft("actual", id, event.text) } }
             }
             is ProductEvent.ActualChoice -> runOperation {
                 val id = requireNotNull(controller?.state?.value?.conversationId)
@@ -187,6 +199,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 mutableProduct.value = next.applyTo(mutableProduct.value)
                 if (mutableProduct.value.actualChoiceDraft == event.value.orEmpty()) {
                     mutableProduct.value = mutableProduct.value.copy(actualChoiceDraft = next.actualChoice.orEmpty())
+                    cancelDraftSave("actual:$id")
                     draftStore?.saveDraft("actual", id, next.actualChoice.orEmpty())
                 }
                 refreshProfile()
@@ -201,6 +214,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 api().deleteConversation(id)
                 controller?.forgetConversation(id)
                 serverConversations = serverConversations?.filterNot { it.id == id }
+                cancelDraftSave("actual:$id")
                 draftStore?.saveDraft("actual", id, "")
                 mutableProduct.value = mutableProduct.value.copy(
                     currentConversationId = null,
@@ -235,11 +249,14 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 "unlink" -> updateSession(api().unlink(requireNotNull(event.targetProvider), proof))
                 "delete" -> {
                     api().deleteAccount(proof)
-                    val account = session
-                    draftStore?.clear()
-                    if (account != null) File(getApplication<Application>().noBackupFilesDir, "session-${accountNamespace(configured.baseUrl, account.userId)}.json").delete()
-                    clearProviderCredentials(onDeleted)
-                    if (ticket == generation) signOutLocal()
+                    withContext(NonCancellable) {
+                        val account = session
+                        cancelAllDraftSaves()
+                        draftStore?.clear()
+                        if (account != null) File(getApplication<Application>().noBackupFilesDir, "session-${accountNamespace(configured.baseUrl, account.userId)}.json").delete()
+                        clearProviderCredentials(onDeleted)
+                        if (ticket == generation) signOutLocal()
+                    }
                 }
                 else -> error("Unsupported authentication action")
             }
@@ -348,10 +365,10 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         val drafts = AccountDraftStore(File(getApplication<Application>().noBackupFilesDir, "drafts-${accountNamespace(configured.baseUrl, value.userId)}.json"))
         draftStore = drafts
         val onboarding = drafts.load()
-        mutableProduct.value = mutableProduct.value.copy(userId = value.userId, providers = value.providers, onboarding = onboarding, error = null)
+        mutableProduct.value = mutableProduct.value.copy(userId = value.userId, providers = value.providers, onboarding = onboarding, error = null, notice = null)
         val profile = api().profile()
         mutableProduct.value = profile.applyTo(mutableProduct.value).copy(route = if (profile.pet == null) ProductRoute.ONBOARDING else ProductRoute.MAIN)
-        if (profile.pet != null) { connectConversation(); refreshDaily(); refreshRecords() }
+        if (profile.pet != null) { connectConversation(); refreshSummary(includeProfile = false) }
         updateVisibility()
     }
     private suspend fun updateSession(value: AuthSession) {
@@ -388,6 +405,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         render(); updateVisibility()
     }
     private fun disconnectConversation() {
+        cancelAllDraftSaves()
         controller?.pause(); collector?.cancel(); controllerScope?.cancel(); feedbackJob?.cancel()
         controller = null; collector = null; controllerScope = null
         mutableUi.value = AppUiState(tab = tab, canSubmit = false)
@@ -413,8 +431,27 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         mutableUi.value = if (records == null) base else base.copy(conversations = records.map { ConversationSummaryUi(it.id, it.title, it.status) })
     }
     private suspend fun refreshProfile() { mutableProduct.value = api().profile().applyTo(mutableProduct.value) }
-    private suspend fun refreshDaily() { mutableProduct.value = api().dailyQuestions().applyTo(mutableProduct.value) }
     private suspend fun refreshRecords() { serverConversations = api().conversations().conversations; render() }
+    private suspend fun refreshDailyAndProfile() = coroutineScope {
+        val daily = async { api().dailyQuestions() }
+        val profile = async { api().profile() }
+        val dailyResult = daily.await()
+        val profileResult = profile.await()
+        mutableProduct.value = profileResult.applyTo(dailyResult.applyTo(mutableProduct.value))
+    }
+    private suspend fun refreshSummary(includeProfile: Boolean = true) = coroutineScope {
+        val profile = if (includeProfile) async { api().profile() } else null
+        val daily = async { api().dailyQuestions() }
+        val conversations = async { api().conversations() }
+        val profileResult = profile?.await()
+        val dailyResult = daily.await()
+        val conversationsResult = conversations.await()
+        mutableProduct.value = dailyResult.applyTo(
+            profileResult?.applyTo(mutableProduct.value) ?: mutableProduct.value,
+        )
+        serverConversations = conversationsResult.conversations
+        render()
+    }
     private suspend fun openDaily(id: String) {
         mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.DAILY_DETAIL, dailyDetail = null, dailyAnswerDraft = "")
         updateVisibility()
@@ -429,25 +466,31 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         }
         refreshProfile()
         if (mutableProduct.value.pet == null) { mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.ONBOARDING); return }
-        when (mutableProduct.value.route) {
-            ProductRoute.DAILY_DETAIL -> mutableProduct.value.dailyDetail?.id?.let { id ->
-                val detail = api().openDaily(id)
-                mutableProduct.value = mutableProduct.value.copy(dailyDetail = detail.toUi(), serverDate = detail.serverDate)
+        coroutineScope {
+            val routeRefresh = async {
+                when (mutableProduct.value.route) {
+                    ProductRoute.DAILY_DETAIL -> mutableProduct.value.dailyDetail?.id?.let { id ->
+                        val detail = api().openDaily(id)
+                        mutableProduct.value = mutableProduct.value.copy(dailyDetail = detail.toUi(), serverDate = detail.serverDate)
+                    }
+                    ProductRoute.DAILY_HISTORY -> mutableProduct.value = mutableProduct.value.copy(dailyHistory = api().dailyHistory().questions.map(DailySummary::toUi))
+                    ProductRoute.TASTES -> mutableProduct.value = api().learnedTastes().applyTo(mutableProduct.value)
+                    else -> Unit
+                }
             }
-            ProductRoute.DAILY_HISTORY -> mutableProduct.value = mutableProduct.value.copy(dailyHistory = api().dailyHistory().questions.map(DailySummary::toUi))
-            ProductRoute.TASTES -> mutableProduct.value = api().learnedTastes().applyTo(mutableProduct.value)
-            else -> Unit
+            val summaryRefresh = async { refreshSummary(includeProfile = false) }
+            routeRefresh.await()
+            summaryRefresh.await()
         }
-        refreshDaily(); refreshRecords()
     }
     private fun refreshInBackground() {
         if (mutableProduct.value.loading || session == null || mutableProduct.value.pet == null) return
-        runOperation { refreshProfile(); refreshDaily(); refreshRecords() }
+        runOperation { refreshSummary() }
     }
     private fun runOperation(block: suspend () -> Unit) {
         if (mutableProduct.value.loading) return
         val ticket = generation
-        mutableProduct.value = mutableProduct.value.copy(loading = true, error = null)
+        mutableProduct.value = mutableProduct.value.copy(loading = true, error = null, notice = null)
         operation = viewModelScope.launch {
             try { block() }
             catch (cancelled: CancellationException) { throw cancelled }
@@ -455,13 +498,30 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             finally { if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(loading = false) }
         }
     }
-    private fun saveDraft(block: suspend (AccountDraftStore) -> Unit) {
-        val store = draftStore ?: return; val ticket = generation
-        viewModelScope.launch {
-            try { block(store) }
-            catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(error = "입력을 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.") }
+    private fun saveDraft(key: String, delayMs: Long = 300L, block: suspend (AccountDraftStore) -> Unit) {
+        val store = draftStore ?: return
+        val ticket = generation
+        draftSaveJobs.remove(key)?.cancel()
+        draftSaveJobs[key] = viewModelScope.launch {
+            val currentJob = coroutineContext[Job]
+            try {
+                delay(delayMs)
+                block(store)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(error = "입력을 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.")
+            } finally {
+                if (draftSaveJobs[key] === currentJob) draftSaveJobs.remove(key)
+            }
         }
+    }
+    private fun cancelDraftSave(key: String) {
+        draftSaveJobs.remove(key)?.cancel()
+    }
+    private fun cancelAllDraftSaves() {
+        draftSaveJobs.values.forEach { it.cancel() }
+        draftSaveJobs.clear()
     }
     private fun api() = requireNotNull(repository)
     private fun showError(error: Exception) {
@@ -488,8 +548,10 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         ticket: Int = generation,
     ) {
         api().logout()
-        clearProviderCredentials(onCleared)
-        if (ticket == generation) signOutLocal()
+        withContext(NonCancellable) {
+            clearProviderCredentials(onCleared)
+            if (ticket == generation) signOutLocal()
+        }
     }
 
     private suspend fun clearProviderCredentials(clear: (suspend () -> Unit)?) {
@@ -507,7 +569,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         error is GetCredentialCancellationException ||
             (error is ClientError && error.reason == ClientErrorCause.Cancelled)
     private suspend fun signOutLocal() {
-        sessionStore.clear(); disconnectConversation(); session = null; serverConversations = null; draftStore = null
+        cancelAllDraftSaves(); sessionStore.clear(); disconnectConversation(); session = null; serverConversations = null; draftStore = null
         repository = settings?.let { RetrofitProductRepository.create(it.baseUrl) }
         mutableProduct.value = ProductUiState(route = ProductRoute.LOGIN, googleEnabled = mutableProduct.value.googleEnabled, kakaoEnabled = mutableProduct.value.kakaoEnabled, developmentEnabled = mutableProduct.value.developmentEnabled)
     }

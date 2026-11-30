@@ -21,6 +21,7 @@ class ConversationController(
     private val store: SessionStore,
     private val scope: CoroutineScope,
     private val pollIntervalMillis: Long = 750,
+    private val maxPollAttempts: Int = 60,
 ) {
     private val mutableState = MutableStateFlow(ConversationUiState())
     val state: StateFlow<ConversationUiState> = mutableState.asStateFlow()
@@ -193,7 +194,8 @@ class ConversationController(
             }
         }
         val wasCurrent = snapshot.currentConversationId == id
-        if (wasCurrent) {
+        val cancelsOperation = wasCurrent || snapshot.pending?.conversationId == id
+        if (cancelsOperation) {
             generation += 1
             operation?.cancel()
             operation = null
@@ -219,7 +221,7 @@ class ConversationController(
         }
         if (wasCurrent) clearDraftIfUnchanged(revision)
         render(
-            isBusy = if (wasCurrent) false else state.value.isBusy,
+            isBusy = if (cancelsOperation) false else state.value.isBusy,
             error = if (wasCurrent) null else state.value.error,
         )
     }
@@ -278,27 +280,33 @@ class ConversationController(
             return
         }
         render()
-        var job = repository.submit(request)
+        val job = repository.submit(request)
         accept(job, request)
-        while (job.status.isPending && visible) {
-            delay(pollIntervalMillis)
-            job = repository.getRequest(request.payload.requestId)
-            accept(job, request)
-        }
+        pollUntilDone(job, request)
     }
 
     private suspend fun recover(request: PendingRequest) {
-        var job = try {
+        val job = try {
             repository.getRequest(request.payload.requestId)
         } catch (error: ApiException) {
             if (error.statusCode != 404) throw error
             repository.submit(request)
         }
         accept(job, request)
-        while (job.status.isPending && visible) {
+        pollUntilDone(job, request)
+    }
+
+    private suspend fun pollUntilDone(initial: RecommendationJob, request: PendingRequest) {
+        var job = initial
+        var attempts = 0
+        while (job.status.isPending && visible && attempts < maxPollAttempts) {
+            attempts += 1
             delay(pollIntervalMillis)
             job = repository.getRequest(request.payload.requestId)
             accept(job, request)
+        }
+        if (job.status.isPending && visible) {
+            render(error = UserFacingError("응답이 평소보다 오래 걸리고 있어요. 잠시 뒤 다시 확인해 주세요.", code = "timeout"))
         }
     }
 
