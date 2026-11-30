@@ -77,12 +77,22 @@ class AccountDraftStore(file: File) {
         withContext(Dispatchers.IO) {
             if (file.baseFile.exists()) content = JSONObject(file.openRead().bufferedReader().use { it.readText() })
             val answers = content.optJSONObject("answers") ?: JSONObject()
-            OnboardingUi(content.optInt("step"), content.optString("name"), content.optString("temperament"), answers.keys().asSequence().associateWith { answers.getString(it) })
+            OnboardingUi(
+                step = content.optInt("step"),
+                name = content.optString("name"),
+                temperament = content.optString("temperament"),
+                answers = answers.keys().asSequence().associateWith { answers.getString(it) },
+                ageConfirmed = content.optBoolean("ageConfirmed", false),
+                sharedTrainingConsent = content.optBoolean("sharedTrainingConsent", false),
+            )
         }
     }
     suspend fun saveOnboarding(value: OnboardingUi) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            content.put("step", value.step).put("name", value.name).put("temperament", value.temperament).put("answers", JSONObject(value.answers))
+            content.put("step", value.step).put("name", value.name).put("temperament", value.temperament)
+                .put("answers", JSONObject(value.answers))
+                .put("ageConfirmed", value.ageConfirmed)
+                .put("sharedTrainingConsent", value.sharedTrainingConsent)
             atomicWrite(file, content.toString().toByteArray(Charsets.UTF_8))
         }
     }

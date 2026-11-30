@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
                 ProductRoute.DAILY_DETAIL,
                 ProductRoute.DAILY_HISTORY,
                 ProductRoute.INITIAL_QUESTIONS,
+                ProductRoute.TASTES,
                 ProductRoute.ACCOUNT,
             )
             val handleTabBack = !connection.visible && product.route == ProductRoute.MAIN && state.tab != AppTab.HOME

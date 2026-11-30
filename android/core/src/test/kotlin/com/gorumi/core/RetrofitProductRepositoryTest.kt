@@ -104,14 +104,41 @@ class RetrofitProductRepositoryTest {
         server.takeRequest().assertCall("GET", "/v1/profile")
 
         respond(profileJson)
-        repository.createPet(CreatePet("고루미", "curious", mapOf("q1" to "o1")))
+        repository.createPet(CreatePet("고루미", "curious", mapOf("q1" to "o1"), ageConfirmed = true, sharedTrainingConsent = true))
         server.takeRequest().assertCall(
-            "POST", "/v1/pet", """{"name":"고루미","temperament":"curious","answers":{"q1":"o1"}}""",
+            "POST", "/v1/pet", """{"name":"고루미","temperament":"curious","answers":{"q1":"o1"},"age_confirmed":true,"shared_training_consent":true}""",
         )
 
         respond(profileJson)
         repository.renamePet("모모")
         server.takeRequest().assertCall("PATCH", "/v1/pet", """{"name":"모모"}""")
+    }
+
+    @Test fun `consent and learned tastes endpoints encode and decode server shapes`() = runTest {
+        respond("""{"user_id":"user-1","server_date":"2026-11-30","pet":{"name":"고루미","temperament":"curious","stage":"baby","score":3,"today_earned":1,"daily_cap":10,"next_stage_at":20,"age_confirmed":true,"shared_training_consent":true}}""")
+        val updated = repository.updateConsent(true)
+        assertTrue(updated.pet!!.ageConfirmed)
+        assertTrue(updated.pet!!.sharedTrainingConsent)
+        server.takeRequest().assertCall("PUT", "/v1/consent", """{"shared_training_consent":true}""")
+
+        val tastesJson = """{"pet_temperament":"curious","enough_evidence":true,"tastes":[{"key":"spicy","label":"매운 음식을 피함","evidence":[{"source_type":"daily","source_id":"d1","meaning":"순한 메뉴 선택","question":"오늘 저녁은?","detail":"우동"}]}],"corrected":[{"key":"sweet","label":"단 음식 선호","corrected_at":"2026-11-30"}]}"""
+        respond(tastesJson)
+        val tastes = repository.learnedTastes()
+        assertEquals("curious", tastes.petTemperament)
+        assertTrue(tastes.enoughEvidence)
+        assertEquals("spicy", tastes.tastes.single().key)
+        assertEquals("daily", tastes.tastes.single().evidence.single().sourceType)
+        assertEquals("sweet", tastes.corrected.single().key)
+        assertEquals("2026-11-30", tastes.corrected.single().correctedAt)
+        server.takeRequest().assertCall("GET", "/v1/tastes")
+
+        respond(tastesJson)
+        repository.correctTaste("spicy", "매운 음식을 피함")
+        server.takeRequest().assertCall("POST", "/v1/tastes/corrections", """{"key":"spicy","label":"매운 음식을 피함"}""")
+
+        respond(tastesJson)
+        repository.restoreTaste("sweet")
+        server.takeRequest().assertCall("DELETE", "/v1/tastes/corrections?key=sweet")
     }
 
     @Test fun `profile without pet decodes defaults`() = runTest {

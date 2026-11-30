@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
@@ -56,7 +57,7 @@ class ProductScreensTest {
         )
     }
 
-    @Test fun onboardingStepTwoValidatesNameLengthAndEmitsCreatePet() {
+    @Test fun onboardingStepTwoValidatesNameLengthAndAgeConfirmAndEmitsCreatePet() {
         val productEvents = mutableListOf<ProductEvent>()
         val productState = mutableStateOf(
             ProductUiState(
@@ -65,10 +66,28 @@ class ProductScreensTest {
             ),
         )
 
-        compose.setContent { GorumiApp(AppUiState(), {}, productState.value, productEvents::add) }
+        compose.setContent {
+            GorumiApp(
+                AppUiState(),
+                {},
+                productState.value,
+                onProductEvent = { event ->
+                    productEvents += event
+                    if (event is ProductEvent.OnboardingDraftChanged) {
+                        productState.value = productState.value.copy(onboarding = event.value)
+                    }
+                },
+            )
+        }
 
+        compose.onNodeWithTag("create_pet").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("onboarding_age_confirm").performScrollTo().performClick()
+        compose.onNodeWithTag("onboarding_training_consent").performScrollTo().performClick()
         compose.onNodeWithTag("create_pet").performScrollTo().assertIsEnabled().performClick()
-        assertEquals(ProductEvent.CreatePet("고르미", "calm", emptyMap()), productEvents.last())
+        assertEquals(
+            ProductEvent.CreatePet("고르미", "calm", emptyMap(), ageConfirmed = true, sharedTrainingConsent = true),
+            productEvents.last(),
+        )
 
         compose.runOnIdle {
             productState.value = productState.value.copy(
@@ -102,6 +121,19 @@ class ProductScreensTest {
         compose.onNodeWithTag("rename_pet").performScrollTo().performClick()
         compose.onNodeWithTag("rename_pet_input").assertIsDisplayed()
         compose.onNodeWithTag("rename_pet_save").assertIsDisplayed()
+    }
+
+    @Test fun mainPetTabOpensTastesEvenAtBabyZeroScore() {
+        val productEvents = mutableListOf<ProductEvent>()
+        val productState = ProductUiState(
+            route = ProductRoute.MAIN,
+            pet = PetUi("고르미", "calm", "baby", score = 0, todayEarned = 0),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(tab = AppTab.PET), {}, productState, productEvents::add) }
+
+        compose.onNodeWithTag("open_tastes").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(ProductEvent.OpenTastes, productEvents.last())
     }
 
     @Test fun dailyDetailDirectRatingEmitsSaveWithoutConfirmation() {
@@ -166,5 +198,67 @@ class ProductScreensTest {
         compose.onNodeWithTag("logout").performScrollTo().performClick()
         compose.onNodeWithTag("logout_confirm").assertIsDisplayed().performClick()
         assertEquals(ProductEvent.Logout, productEvents.last())
+    }
+
+    @Test fun tastesEmptyShowsLearningPlaceholder() {
+        val productState = ProductUiState(
+            route = ProductRoute.TASTES,
+            pet = PetUi("고르미", "calm", "baby", 0, 0),
+            tastesLoaded = true,
+            learnedTastes = emptyList(),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, {}) }
+
+        compose.onNodeWithText("차분한 성격").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("tastes_learning_empty").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun tastesPopulatedSupportsCorrectionConfirmAndRestore() {
+        val productEvents = mutableListOf<ProductEvent>()
+        val productState = ProductUiState(
+            route = ProductRoute.TASTES,
+            pet = PetUi("고르미", "curious", "child", 40, 2),
+            tastesLoaded = true,
+            learnedTastes = listOf(
+                LearnedTasteUi(
+                    key = "spicy",
+                    label = "매운 음식을 피함",
+                    evidence = listOf(TasteEvidenceUi("daily", "d1", "순한 메뉴 선택", "오늘 저녁은?", "우동")),
+                ),
+            ),
+            correctedTastes = listOf(
+                CorrectedTasteUi(key = "sweet", label = "단 음식 선호", correctedAt = "2026-11-30"),
+            ),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, productEvents::add) }
+
+        compose.onNodeWithText("매운 음식을 피함").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("순한 메뉴 선택").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("오늘 저녁은?").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("우동").performScrollTo().assertIsDisplayed()
+
+        compose.onNodeWithTag("correct_taste_spicy").performScrollTo().performClick()
+        compose.onNodeWithTag("taste_correct_confirm").assertIsDisplayed().performClick()
+        assertEquals(ProductEvent.CorrectTaste("spicy", "매운 음식을 피함"), productEvents.last())
+
+        compose.onNodeWithTag("restore_taste_sweet").performScrollTo().performClick()
+        assertEquals(ProductEvent.RestoreTaste("sweet"), productEvents.last())
+    }
+
+    @Test fun accountShowsTrainingConsentToggleWhenPetExists() {
+        val productEvents = mutableListOf<ProductEvent>()
+        val productState = ProductUiState(
+            route = ProductRoute.ACCOUNT,
+            providers = listOf("google"),
+            googleEnabled = true,
+            pet = PetUi("고르미", "calm", "baby", 0, 0, sharedTrainingConsent = false),
+        )
+
+        compose.setContent { GorumiApp(AppUiState(), {}, productState, productEvents::add) }
+
+        compose.onNodeWithTag("account_training_consent").performScrollTo().performClick()
+        assertEquals(ProductEvent.UpdateConsent(true), productEvents.last())
     }
 }

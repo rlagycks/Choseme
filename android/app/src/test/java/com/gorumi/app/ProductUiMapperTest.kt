@@ -23,6 +23,8 @@ class ProductUiMapperTest {
                 todayEarned = 6,
                 dailyCap = 10,
                 nextStageAt = 100,
+                ageConfirmed = true,
+                sharedTrainingConsent = true,
             ),
             initialQuestions = listOf(
                 InitialQuestion(
@@ -43,7 +45,7 @@ class ProductUiMapperTest {
         assertTrue(mapped.googleEnabled)
         assertEquals("user-1", mapped.userId)
         assertEquals("2026-11-30", mapped.serverDate)
-        assertEquals(PetUi("고르미", "calm", "child", 45, 6, 10, 100), mapped.pet)
+        assertEquals(PetUi("고르미", "calm", "child", 45, 6, 10, 100, true), mapped.pet)
         assertEquals(
             listOf(
                 InitialQuestionUi(
@@ -174,5 +176,40 @@ class ProductUiMapperTest {
         assertEquals(mapOf("req-1" to "like", "req-2" to "neutral"), mapped.ratings)
         assertEquals("우동", mapped.actualChoice)
         assertFalse(mapped.conversationLearningIncluded)
+    }
+
+    @Test fun learnedTastesApplyToMapsTastesEvidenceAndCorrected() {
+        val base = ProductUiState(tastesLoaded = false)
+        val tastes = LearnedTastes(
+            petTemperament = "calm",
+            enoughEvidence = true,
+            tastes = listOf(
+                LearnedTaste(
+                    key = "spicy",
+                    label = "매운 음식을 피함",
+                    evidence = listOf(
+                        TasteEvidence("daily", "d1", "순한 메뉴 선택", "오늘 저녁은?", "우동"),
+                    ),
+                ),
+            ),
+            corrected = listOf(
+                CorrectedTaste("sweet", "단 음식 선호", "2026-11-30"),
+            ),
+        )
+
+        val mapped = tastes.applyTo(base)
+
+        assertTrue(mapped.tastesLoaded)
+        assertEquals(
+            listOf(
+                LearnedTasteUi(
+                    key = "spicy",
+                    label = "매운 음식을 피함",
+                    evidence = listOf(TasteEvidenceUi("daily", "d1", "순한 메뉴 선택", "오늘 저녁은?", "우동")),
+                ),
+            ),
+            mapped.learnedTastes,
+        )
+        assertEquals(listOf(CorrectedTasteUi("sweet", "단 음식 선호", "2026-11-30")), mapped.correctedTastes)
     }
 }
