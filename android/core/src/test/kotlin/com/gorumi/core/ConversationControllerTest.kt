@@ -32,6 +32,7 @@ class ConversationControllerTest {
         var lookupError: Exception? = null
         var status = JobStatus.SUCCEEDED
         var lookupStatus = JobStatus.SUCCEEDED
+        var lookupDelayMillis = 0L
         var nextConversationId = "conversation"
         var beforeSubmit: ((PendingRequest) -> Unit)? = null
         override suspend fun ready() = Readiness("ready")
@@ -43,6 +44,7 @@ class ConversationControllerTest {
         }
         override suspend fun getRequest(requestId: String): RecommendationJob {
             lookups += requestId
+            if (lookupDelayMillis > 0) delay(lookupDelayMillis)
             lookupError?.let { throw it }
             return job(requestId, "conversation", lookupStatus)
         }
@@ -53,9 +55,11 @@ class ConversationControllerTest {
     }
 
     private fun TestScope.controller(
-        repository: FakeRepository = FakeRepository(), store: MemoryStore = MemoryStore(),
+        repository: FakeRepository = FakeRepository(),
+        store: MemoryStore = MemoryStore(),
+        maxPollAttempts: Int = 60,
     ): ConversationController {
-        val controller = ConversationController(repository, store, backgroundScope, 100)
+        val controller = ConversationController(repository, store, backgroundScope, 100, maxPollAttempts)
         controller.resume()
         runCurrent()
         return controller
@@ -548,6 +552,80 @@ class ConversationControllerTest {
         assertEquals("storage", controller.state.value.error?.code)
         assertFalse(controller.state.value.isBusy)
         assertEquals(listOf("conversation"), store.snapshot.conversations.map { it.conversationId })
+    }
+
+    @Test fun `polling stops after maxPollAttempts sets timeout error and allows retry completion`() = runTest {
+        val repository = FakeRepository().apply {
+            status = JobStatus.QUEUED
+            lookupStatus = JobStatus.RUNNING
+        }
+        val store = MemoryStore()
+        val controller = controller(repository, store, maxPollAttempts = 3)
+        controller.updateDraft("저녁 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertTrue(controller.state.value.isBusy)
+
+        advanceTimeBy(301)
+        runCurrent()
+
+        assertEquals(3, repository.lookups.size)
+        assertFalse(controller.state.value.isBusy)
+        assertEquals("timeout", controller.state.value.error?.code)
+        assertEquals(true, controller.state.value.error?.retryable)
+        assertTrue(controller.state.value.hasPendingRequest)
+        assertNotNull(store.snapshot.pending)
+
+        // Advancing time further does not poll again while timed out.
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals(3, repository.lookups.size)
+
+        repository.lookupStatus = JobStatus.SUCCEEDED
+        controller.retry()
+        runCurrent()
+
+        assertEquals(4, repository.lookups.size)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+        assertNull(controller.state.value.error)
+        assertFalse(controller.state.value.hasPendingRequest)
+        assertNull(store.snapshot.pending)
+    }
+
+    @Test fun `forgetConversation cancels active pending operation even when not currentConversationId`() = runTest {
+        val req1 = PendingRequest("conv-1", RequestPayload("req-1", message = "질문 1"), "질문 1")
+        val req2 = PendingRequest("conv-2", RequestPayload("req-2", message = "질문 2"), "질문 2")
+        val store = MemoryStore(
+            SessionSnapshot(
+                currentConversationId = "conv-2",
+                draft = "유지할 초안",
+                pending = req1,
+                lastRequest = req1,
+                conversations = listOf(
+                    ConversationRecord("conv-1", "질문 1", listOf(ConversationTurn("질문 1", job("req-1", "conv-1", JobStatus.QUEUED), req1))),
+                    ConversationRecord("conv-2", "질문 2", listOf(ConversationTurn("질문 2", job("req-2", "conv-2", JobStatus.SUCCEEDED), req2))),
+                ),
+            ),
+        )
+        val repository = FakeRepository().apply {
+            lookupStatus = JobStatus.QUEUED
+            lookupDelayMillis = 500
+        }
+        val controller = controller(repository, store)
+        assertTrue(controller.state.value.isBusy)
+        assertEquals("conv-2", controller.state.value.conversationId)
+
+        controller.forgetConversation("conv-1")
+        runCurrent()
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertFalse(controller.state.value.isBusy)
+        assertFalse(controller.state.value.hasPendingRequest)
+        assertEquals("conv-2", controller.state.value.conversationId)
+        assertNull(store.snapshot.pending)
+        assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
     }
 
     companion object {

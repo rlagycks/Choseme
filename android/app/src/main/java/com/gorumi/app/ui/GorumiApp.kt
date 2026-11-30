@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -443,70 +445,113 @@ private fun HistoryCard(item: HistoryItemUi, product: ProductUiState?, onProduct
 @Composable
 private fun PetScreen(state: AppUiState, onEvent: (AppEvent) -> Unit, product: ProductUiState?, onProductEvent: (ProductEvent) -> Unit) {
     var showAll by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenHeader("내 펫", onSettings = { if (product == null) onEvent(AppEvent.OpenSettings) else onProductEvent(ProductEvent.OpenAccount) })
-        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            if (product != null) {
-                ProductMessages(product, onProductEvent)
-                product.pet?.let {
-                    PetGrowthCard(it, product.loading, onProductEvent)
-                    OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenTastes) }, modifier = Modifier.fillMaxWidth().testTag("open_tastes")) { Text("배운 취향 보기") }
-                }
-                OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenInitial) }, modifier = Modifier.fillMaxWidth().testTag("open_initial")) { Text("처음 취향 질문") }
-                OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenDailyHistory) }, modifier = Modifier.fillMaxWidth().testTag("open_daily_history")) { Text("오늘의 질문 기록") }
-            } else SoftCard(color = CeladonLight) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    PetImage(R.drawable.gorumi_neutral, "청자빛 고르미", Modifier.size(108.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-                        Text("고르미", style = MaterialTheme.typography.titleLarge)
-                        Text("작은 선택을 함께하는 친구", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+    val horizontal = Modifier.padding(horizontal = 24.dp)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        item {
+            ScreenHeader("내 펫", onSettings = { if (product == null) onEvent(AppEvent.OpenSettings) else onProductEvent(ProductEvent.OpenAccount) })
+        }
+        if (product != null) {
+            if (product.loading || product.error != null || product.notice != null) {
+                item {
+                    Column(horizontal, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        ProductMessages(product, onProductEvent)
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            product.pet?.let { pet ->
+                item {
+                    Box(horizontal) {
+                        PetGrowthCard(pet, product.loading, onProductEvent)
+                    }
+                }
+                item {
+                    OutlinedButton(
+                        onClick = { onProductEvent(ProductEvent.OpenTastes) },
+                        modifier = horizontal.fillMaxWidth().testTag("open_tastes"),
+                    ) { Text("배운 취향 보기") }
+                }
+            }
+            item {
+                OutlinedButton(
+                    onClick = { onProductEvent(ProductEvent.OpenInitial) },
+                    modifier = horizontal.fillMaxWidth().testTag("open_initial"),
+                ) { Text("처음 취향 질문") }
+            }
+            item {
+                OutlinedButton(
+                    onClick = { onProductEvent(ProductEvent.OpenDailyHistory) },
+                    modifier = horizontal.fillMaxWidth().testTag("open_daily_history"),
+                ) { Text("오늘의 질문 기록") }
+            }
+        } else {
+            item {
+                SoftCard(modifier = horizontal, color = CeladonLight) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        PetImage(R.drawable.gorumi_neutral, "청자빛 고르미", Modifier.size(108.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+                            Text("고르미", style = MaterialTheme.typography.titleLarge)
+                            Text("작은 선택을 함께하는 친구", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Column(horizontal, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("함께 고른 기록", style = MaterialTheme.typography.titleLarge)
                 Text(if (product == null) "이 기기에서 시작한 대화예요." else "계정에 저장한 대화를 이어가요.", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
             }
-            if (state.conversations.isEmpty()) {
-                SoftCard {
+        }
+        if (state.conversations.isEmpty()) {
+            item {
+                SoftCard(modifier = horizontal) {
                     Text("아직 나눈 고민이 없어요", style = MaterialTheme.typography.titleMedium)
                     Text("첫 질문을 남기면 여기서 다시 볼 수 있어요.", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
                     TextButton(onClick = { onEvent(AppEvent.SelectTab(AppTab.ASK)) }) { Text("물어보러 가기") }
                 }
-            } else {
-                val visible = if (showAll) state.conversations else state.conversations.take(3)
-                visible.forEach { conversation ->
-                    Surface(
-                        onClick = { onEvent(AppEvent.OpenConversation(conversation.id)) },
-                        shape = RoundedCornerShape(20.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, CardBorder),
-                        modifier = Modifier.fillMaxWidth().testTag("conversation_${conversation.id}"),
-                    ) {
-                        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(conversation.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    listOf(statusText(conversation.status), conversation.updatedLabel).filter { it.isNotBlank() }.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = QuietInk,
-                                )
-                            }
-                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = "대화 이어보기", tint = QuietInk)
+            }
+        } else {
+            val visible = if (showAll) state.conversations else state.conversations.take(3)
+            items(visible, key = { it.id }) { conversation ->
+                Surface(
+                    onClick = { onEvent(AppEvent.OpenConversation(conversation.id)) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.White,
+                    border = BorderStroke(1.dp, CardBorder),
+                    modifier = horizontal.fillMaxWidth().testTag("conversation_${conversation.id}"),
+                ) {
+                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(conversation.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOf(statusText(conversation.status), conversation.updatedLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = QuietInk,
+                            )
                         }
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "대화 이어보기", tint = QuietInk)
                     }
                 }
-                if (state.conversations.size > 3) {
-                    TextButton(onClick = { showAll = !showAll }, modifier = Modifier.fillMaxWidth()) {
+            }
+            if (state.conversations.size > 3) {
+                item {
+                    TextButton(onClick = { showAll = !showAll }, modifier = horizontal.fillMaxWidth()) {
                         Text(if (showAll) "최근 기록만 보기" else "전체 기록 보기 (${state.conversations.size})")
                     }
                 }
             }
-            if (product == null) SoftCard {
-                Text("앞으로 함께할 이야기", style = MaterialTheme.typography.titleMedium)
-                Text("취향을 기억하고 자라는 모습은 준비 중이에요. 지금은 고민을 함께 고르고 기록할 수 있어요.", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+        }
+        if (product == null) {
+            item {
+                SoftCard(modifier = horizontal) {
+                    Text("앞으로 함께할 이야기", style = MaterialTheme.typography.titleMedium)
+                    Text("취향을 기억하고 자라는 모습은 준비 중이에요. 지금은 고민을 함께 고르고 기록할 수 있어요.", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+                }
             }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

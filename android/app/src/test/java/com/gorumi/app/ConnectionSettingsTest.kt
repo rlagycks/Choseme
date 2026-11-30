@@ -16,6 +16,16 @@ class ConnectionSettingsTest {
         }
         assertEquals("https://example.com/", validateConnection("https://example.com", "token", false).baseUrl)
     }
+    @Test fun validateBaseUrlEnforcesHttpsInReleaseAndAllowsHttpInDebug() {
+        assertEquals("https://api.gorumi.example/", validateBaseUrl(" https://api.gorumi.example ", allowCleartext = false))
+        assertEquals("http://10.0.2.2:18080/", validateBaseUrl("http://10.0.2.2:18080/", allowCleartext = true))
+        assertThrows(IllegalArgumentException::class.java) {
+            validateBaseUrl("http://10.0.2.2:18080", allowCleartext = false)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            validateBaseUrl("https://user:pass@api.gorumi.example", allowCleartext = false)
+        }
+    }
     @Test fun rejectsAmbiguousOrUnsafeConnectionInputs() {
         listOf("file:///tmp/config", "https://user:password@example.com", "https://example.com?token=x", "https://example.com#fragment", "https://", "http://localhost:70000").forEach { url ->
             assertThrows(url, IllegalArgumentException::class.java) { validateConnection(url, "token", true) }

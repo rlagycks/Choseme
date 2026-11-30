@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -65,27 +68,29 @@ internal fun ProductContent(state: ProductUiState, onEvent: (ProductEvent) -> Un
                     Text(routeTitle(state.route), style = MaterialTheme.typography.titleLarge)
                 }
             }
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                ProductMessages(state, onEvent)
-                when (state.route) {
-                    ProductRoute.STARTING -> {
-                        PetImage(R.drawable.gorumi_egg, null, Modifier.height(220.dp).fillMaxWidth())
-                        Text("함께한 이야기를 불러오고 있어요", style = MaterialTheme.typography.titleMedium)
+            if (state.route == ProductRoute.DAILY_LIST || state.route == ProductRoute.DAILY_HISTORY) {
+                DailyListContent(state, onEvent, state.route == ProductRoute.DAILY_HISTORY, Modifier.weight(1f).fillMaxWidth())
+            } else {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    ProductMessages(state, onEvent)
+                    when (state.route) {
+                        ProductRoute.STARTING -> {
+                            PetImage(R.drawable.gorumi_egg, null, Modifier.height(220.dp).fillMaxWidth())
+                            Text("함께한 이야기를 불러오고 있어요", style = MaterialTheme.typography.titleMedium)
+                        }
+                        ProductRoute.LOGIN -> LoginContent(state, onEvent, onAppEvent)
+                        ProductRoute.ONBOARDING -> OnboardingContent(state, onEvent)
+                        ProductRoute.DAILY_DETAIL -> DailyDetailContent(state, onEvent)
+                        ProductRoute.INITIAL_QUESTIONS -> InitialContent(state, onEvent)
+                        ProductRoute.TASTES -> TastesContent(state, onEvent)
+                        ProductRoute.ACCOUNT -> AccountContent(state, onEvent, onAppEvent)
+                        ProductRoute.DAILY_LIST, ProductRoute.DAILY_HISTORY, ProductRoute.MAIN -> Unit
                     }
-                    ProductRoute.LOGIN -> LoginContent(state, onEvent, onAppEvent)
-                    ProductRoute.ONBOARDING -> OnboardingContent(state, onEvent)
-                    ProductRoute.DAILY_LIST -> DailyListContent(state, onEvent, false)
-                    ProductRoute.DAILY_HISTORY -> DailyListContent(state, onEvent, true)
-                    ProductRoute.DAILY_DETAIL -> DailyDetailContent(state, onEvent)
-                    ProductRoute.INITIAL_QUESTIONS -> InitialContent(state, onEvent)
-                    ProductRoute.TASTES -> TastesContent(state, onEvent)
-                    ProductRoute.ACCOUNT -> AccountContent(state, onEvent, onAppEvent)
-                    ProductRoute.MAIN -> Unit
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(12.dp))
             }
         }
     }
@@ -206,32 +211,54 @@ private fun OnboardingContent(state: ProductUiState, onEvent: (ProductEvent) -> 
 }
 
 @Composable
-private fun DailyListContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit, history: Boolean) {
-    if (!history) {
-        Text("${state.dailyDate.ifBlank { state.serverDate }} · 한국 시간", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
-        Text(state.todayCompleted?.let { "오늘 ${it}/${state.todayTotal} 완료" } ?: "완료 상태 확인 중", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("daily_progress"))
-        Text("어떤 질문부터 답해도 좋아요. 펫의 답을 보고 나의 생각을 알려주세요.", color = QuietInk)
-    } else {
-        Text("지난 질문도 다시 볼 수 있어요. 제공일이 지난 반응은 저장 이력에 따라 입력 범위가 달라요.", color = QuietInk)
-    }
+private fun DailyListContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit, history: Boolean, modifier: Modifier = Modifier) {
     val questions = if (history) state.dailyHistory else state.dailyQuestions
-    if (questions.isEmpty() && !state.loading && state.error == null) Text(if (history) "아직 오늘의 질문 기록이 없어요." else "질문을 불러오려면 다시 확인해 주세요.", color = QuietInk)
-    questions.forEach { question ->
-        Surface(
-            onClick = { onEvent(ProductEvent.OpenDaily(question.id)) }, enabled = !question.deleted && !state.loading,
-            shape = MaterialTheme.shapes.large, border = BorderStroke(1.dp, CardBorder),
-            modifier = Modifier.fillMaxWidth().testTag("daily_${question.id}"),
-        ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (history) Text(question.providedDate, style = MaterialTheme.typography.labelLarge, color = QuietInk)
-                Text(if (question.deleted) "삭제한 질문" else question.prompt, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    when { question.deleted -> "이 질문은 다시 생성되지 않아요"; question.completed -> "완료"; else -> "아직 반응 없음" },
-                    color = QuietInk, style = MaterialTheme.typography.bodyMedium,
-                )
-                if (!question.deleted && !question.learningIncluded) Text("학습에서 제외됨", color = QuietInk, style = MaterialTheme.typography.labelLarge)
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        if (state.loading || state.error != null || state.notice != null) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    ProductMessages(state, onEvent)
+                }
             }
         }
+        item {
+            if (!history) {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Text("${state.dailyDate.ifBlank { state.serverDate }} · 한국 시간", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+                    Text(state.todayCompleted?.let { "오늘 ${it}/${state.todayTotal} 완료" } ?: "완료 상태 확인 중", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("daily_progress"))
+                    Text("어떤 질문부터 답해도 좋아요. 펫의 답을 보고 나의 생각을 알려주세요.", color = QuietInk)
+                }
+            } else {
+                Text("지난 질문도 다시 볼 수 있어요. 제공일이 지난 반응은 저장 이력에 따라 입력 범위가 달라요.", color = QuietInk)
+            }
+        }
+        if (questions.isEmpty() && !state.loading && state.error == null) {
+            item {
+                Text(if (history) "아직 오늘의 질문 기록이 없어요." else "질문을 불러오려면 다시 확인해 주세요.", color = QuietInk)
+            }
+        }
+        items(questions, key = { it.id }) { question ->
+            Surface(
+                onClick = { onEvent(ProductEvent.OpenDaily(question.id)) }, enabled = !question.deleted && !state.loading,
+                shape = MaterialTheme.shapes.large, border = BorderStroke(1.dp, CardBorder),
+                modifier = Modifier.fillMaxWidth().testTag("daily_${question.id}"),
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (history) Text(question.providedDate, style = MaterialTheme.typography.labelLarge, color = QuietInk)
+                    Text(if (question.deleted) "삭제한 질문" else question.prompt, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when { question.deleted -> "이 질문은 다시 생성되지 않아요"; question.completed -> "완료"; else -> "아직 반응 없음" },
+                        color = QuietInk, style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (!question.deleted && !question.learningIncluded) Text("학습에서 제외됨", color = QuietInk, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
