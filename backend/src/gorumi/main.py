@@ -174,6 +174,18 @@ def create_app(
                     if conversation is None:
                         raise HTTPException(404, "대화를 찾을 수 없습니다.")
                     if conversation.active_request_id:
+                        if conversation.active_request_id == request_id:
+                            existing = session.scalar(
+                                select(RecommendationJob)
+                                .where(RecommendationJob.id == request_id)
+                                .execution_options(populate_existing=True)
+                            )
+                            if (
+                                existing is not None
+                                and existing.owner_id == owner_id
+                                and existing.fingerprint == fingerprint
+                            ):
+                                return job_response(existing)
                         raise HTTPException(
                             409, "진행 중인 요청이 있습니다. 기존 요청 상태를 확인해 주세요."
                         )
