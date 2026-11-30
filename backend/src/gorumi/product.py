@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import defaultdict
 from copy import deepcopy
 from datetime import date as Date
 from importlib.resources import files
@@ -13,10 +14,23 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select
 
 from gorumi.database import Conversation, RecommendationJob, utcnow
-from gorumi.growth import PRODUCT_LOCK, growth_summary, kst_date, lock_account, revoke_source, set_reward
+from gorumi.growth import (
+    growth_summary,
+    kst_date,
+    lock_account,
+    revoke_source,
+    set_reward,
+)
 from gorumi.personalization import preference_context, select_personalized
 from gorumi.product_models import ConversationFeedback, DailyQuestion, GrowthEvent, Pet
-from gorumi.product_schemas import CreatePet, InitialAnswerInput, LearningInput, PetName, ReactionInput, ValueInput
+from gorumi.product_schemas import (
+    CreatePet,
+    InitialAnswerInput,
+    LearningInput,
+    PetName,
+    ReactionInput,
+    ValueInput,
+)
 
 BANK = json.loads(files("gorumi").joinpath("data/questions.json").read_text())
 INITIAL = {question["id"]: question for question in BANK["initial"]}
@@ -157,13 +171,17 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
     def create_pet(body: CreatePet, owner_id: str = owner):
         for qid, value in body.answers.items():
             validate_initial(qid, value)
-        fingerprint = hashlib.sha256(json.dumps(body.model_dump(), sort_keys=True).encode()).hexdigest()
-        with PRODUCT_LOCK, database.session.begin() as session:
+        raw_body = json.dumps(body.model_dump(), sort_keys=True).encode()
+        fingerprint = hashlib.sha256(raw_body).hexdigest()
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             pet = session.get(Pet, owner_id)
             if pet:
                 if pet.creation_fingerprint != fingerprint:
-                    raise HTTPException(409, "이미 함께하는 펫이 있어요. 이름은 프로필에서 바꿀 수 있어요.")
+                    raise HTTPException(
+                        409,
+                        "이미 함께하는 펫이 있어요. 이름은 프로필에서 바꿀 수 있어요.",
+                    )
                 return profile_response(session, owner_id, clock())
             now = clock()
             pet = Pet(owner_id=owner_id, name=body.name, temperament=body.temperament,
@@ -179,7 +197,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.patch("/pet")
     def rename_pet(body: PetName, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             require_pet(session, owner_id).name = body.name
             session.flush()
@@ -188,7 +206,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
     @router.put("/initial-answers/{question_id}")
     def initial_answer(question_id: str, body: InitialAnswerInput, owner_id: str = owner):
         validate_initial(question_id, body.option_id)
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             pet = require_pet(session, owner_id)
             now = clock()
@@ -198,7 +216,10 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                 # Exact replay remains safe after midnight; no content or reward changes.
                 if saved.get("option_id") == body.option_id:
                     return profile_response(session, owner_id, now)
-                raise HTTPException(409, "처음 답한 날이 지나 이 답을 바꾸거나 다시 입력할 수 없어요.")
+                raise HTTPException(
+                    409,
+                    "처음 답한 날이 지나 이 답을 바꾸거나 다시 입력할 수 없어요.",
+                )
             if body.option_id is not None:
                 saved.setdefault("first_date", kst_date(now))
             if saved:
@@ -212,7 +233,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.get("/daily-questions")
     def daily_questions(date: Date | None = None, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             require_pet(session, owner_id)
             now = clock()
@@ -254,7 +275,8 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.post("/daily-questions/{question_id}/open")
     def open_daily(question_id: str, owner_id: str = owner):
-        index = int(hashlib.sha256(question_id.encode()).hexdigest()[:8], 16) % len(prediction_locks)
+        q_hash = int(hashlib.sha256(question_id.encode()).hexdigest()[:8], 16)
+        index = q_hash % len(prediction_locks)
         with prediction_locks[index]:
             with database.session() as session:
                 row = get_daily(session, owner_id, question_id)
@@ -280,7 +302,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                 raise HTTPException(503, "답을 고르지 못했어요. 다시 시도해 주세요.") from exc
             # Never hold a DB transaction/account lock across Laya inference. Deletion or
             # account withdrawal during inference wins; reopening never rerolls an answer.
-            with PRODUCT_LOCK, database.session.begin() as session:
+            with database.write_lock(), database.session.begin() as session:
                 mutation(session, owner_id)
                 row = get_daily(session, owner_id, question_id)
                 if row.pet_answer is None:
@@ -291,7 +313,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
     def daily_reaction(question_id: str, body: ReactionInput, owner_id: str = owner):
         if body.kind == "rating" and body.value is not None and body.value not in RATINGS:
             raise HTTPException(422, "평가는 좋아요·보통이에요·아쉬워요 중에서 골라 주세요.")
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = get_daily(session, owner_id, question_id)
             if row.pet_answer is None:
@@ -305,7 +327,10 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                 if ever or body.value is None:
                     raise HTTPException(409, "질문 제공일이 지나 이 반응은 바꿀 수 없어요.")
                 if not body.confirm_late:
-                    raise HTTPException(409, "저장 후 수정·지우기가 불가능해요. 확인 후 저장해 주세요.")
+                    raise HTTPException(
+                        409,
+                        "저장 후 수정·지우기가 불가능해요. 확인 후 저장해 주세요.",
+                    )
             setattr(row, body.kind, body.value)
             if body.value is not None:
                 setattr(row, body.kind + "_ever", True)
@@ -314,7 +339,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.put("/daily-questions/{question_id}/learning")
     def daily_learning(question_id: str, body: LearningInput, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = get_daily(session, owner_id, question_id)
             row.learning_included = body.included
@@ -323,7 +348,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.delete("/daily-questions/{question_id}", status_code=204)
     def delete_daily(question_id: str, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = session.get(DailyQuestion, question_id)
             if row is None or row.owner_id != owner_id:
@@ -339,17 +364,39 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
     @router.get("/conversations")
     def conversations(owner_id: str = owner):
         with database.session() as session:
-            records = session.scalars(select(Conversation).where(
-                Conversation.owner_id == owner_id,
-            ).order_by(Conversation.created_at.desc()).limit(100))
+            records = list(
+                session.scalars(
+                    select(Conversation)
+                    .where(Conversation.owner_id == owner_id)
+                    .order_by(Conversation.created_at.desc())
+                    .limit(100)
+                )
+            )
+            if not records:
+                return {"conversations": []}
+            conv_ids = [c.id for c in records]
+            jobs_by_conv: dict[str, list[RecommendationJob]] = defaultdict(list)
+            for job in session.scalars(
+                select(RecommendationJob)
+                .where(RecommendationJob.conversation_id.in_(conv_ids))
+                .order_by(RecommendationJob.created_at)
+            ):
+                jobs_by_conv[job.conversation_id].append(job)
             result = []
             for conversation in records:
-                jobs = list(session.scalars(select(RecommendationJob).where(
-                    RecommendationJob.conversation_id == conversation.id,
-                ).order_by(RecommendationJob.created_at)))
-                result.append({"id": conversation.id,
-                               "title": (jobs[0].payload.get("message") or "함께 고른 질문")[:120] if jobs else "함께 고른 질문",
-                               "status": jobs[-1].status if jobs else "queued"})
+                jobs = jobs_by_conv[conversation.id]
+                title = (
+                    (jobs[0].payload.get("message") or "함께 고른 질문")[:120]
+                    if jobs
+                    else "함께 고른 질문"
+                )
+                result.append(
+                    {
+                        "id": conversation.id,
+                        "title": title,
+                        "status": jobs[-1].status if jobs else "queued",
+                    }
+                )
             return {"conversations": result}
 
     @router.get("/conversations/{conversation_id}/feedback")
@@ -358,10 +405,15 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             return feedback_response(get_feedback(session, owner_id, conversation_id))
 
     @router.put("/conversations/{conversation_id}/ratings/{request_id}")
-    def rate_recommendation(conversation_id: str, request_id: str, body: ValueInput, owner_id: str = owner):
+    def rate_recommendation(
+        conversation_id: str,
+        request_id: str,
+        body: ValueInput,
+        owner_id: str = owner,
+    ):
         if body.value is not None and body.value not in RATINGS:
             raise HTTPException(422, "평가는 좋아요·보통이에요·아쉬워요 중에서 골라 주세요.")
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = get_feedback(session, owner_id, conversation_id, create=True)
             job = session.get(RecommendationJob, request_id)
@@ -380,7 +432,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.put("/conversations/{conversation_id}/actual-choice")
     def actual_choice(conversation_id: str, body: ValueInput, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = get_feedback(session, owner_id, conversation_id, create=True)
             if session.scalar(select(RecommendationJob.id).where(
@@ -394,7 +446,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.put("/conversations/{conversation_id}/learning")
     def conversation_learning(conversation_id: str, body: LearningInput, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             row = get_feedback(session, owner_id, conversation_id, create=True)
             row.learning_included = body.included
@@ -403,12 +455,20 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
 
     @router.delete("/conversations/{conversation_id}", status_code=204)
     def delete_conversation(conversation_id: str, owner_id: str = owner):
-        with PRODUCT_LOCK, database.session.begin() as session:
+        with database.write_lock(), database.session.begin() as session:
             mutation(session, owner_id)
             get_conversation(session, owner_id, conversation_id)
             revoke_source(session, owner_id, "ask", conversation_id)
-            session.execute(delete(ConversationFeedback).where(ConversationFeedback.conversation_id == conversation_id))
-            session.execute(delete(RecommendationJob).where(RecommendationJob.conversation_id == conversation_id))
+            session.execute(
+                delete(ConversationFeedback).where(
+                    ConversationFeedback.conversation_id == conversation_id
+                )
+            )
+            session.execute(
+                delete(RecommendationJob).where(
+                    RecommendationJob.conversation_id == conversation_id
+                )
+            )
             session.execute(delete(Conversation).where(Conversation.id == conversation_id))
             return Response(status_code=204)
 

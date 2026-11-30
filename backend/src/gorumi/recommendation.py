@@ -298,7 +298,11 @@ class RecommendationEngine:
             "metadata": {
                 **self.ranker.info(),
                 "rules_version": "2026-11-28.1",
-                "personalization": "explicit_feedback" if state.get("preferences", {}).get("has_preferences") else "cold_start",
+                "personalization": (
+                    "explicit_feedback"
+                    if state.get("preferences", {}).get("has_preferences")
+                    else "cold_start"
+                ),
                 **metadata,
             },
         }
@@ -456,7 +460,9 @@ class RecommendationEngine:
         shortlist = self._shortlist(available, current, user=bool(current.get("user_candidates")))
         preferences = current.get("preferences", {})
         ranked = self.ranker.rank(
-            current.get("original_question", text), shortlist, {"constraints": conditions, **preferences}
+            current.get("original_question", text),
+            shortlist,
+            {"constraints": conditions, **preferences},
         )
         by_id = {c["id"]: c for c in shortlist}
         if not ranked or set(ranked) != set(by_id) or len(set(ranked)) != len(ranked):
@@ -522,7 +528,11 @@ class RecommendationEngine:
         recent_families = state["shown_families"][-2:] + [c.get("family") for c in recent[-2:]]
         for values in families.values():
             values.sort(
-                key=lambda c: (-preference_score(c, state.get("preferences", {})), c["id"] in recent_ids, c["experience_group"] in recent_groups)
+                key=lambda c: (
+                    -preference_score(c, state.get("preferences", {})),
+                    c["id"] in recent_ids,
+                    c["experience_group"] in recent_groups,
+                )
             )
         keys = sorted(families, key=lambda key: (key in recent_families, key))
         result = []

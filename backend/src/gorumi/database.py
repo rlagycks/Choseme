@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from datetime import UTC, datetime
+from threading import RLock
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -54,3 +56,9 @@ class Database:
         kwargs = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
         self.engine = create_engine(url, pool_pre_ping=True, **kwargs)
         self.session = sessionmaker(self.engine, expire_on_commit=False)
+        self._sqlite_lock = RLock()
+
+    def write_lock(self):
+        # SQLite ignores SELECT ... FOR UPDATE; serialize writes per Database on SQLite only.
+        # On PostgreSQL, row-level locks (FOR UPDATE) handle per-account concurrency.
+        return self._sqlite_lock if self.engine.dialect.name == "sqlite" else nullcontext()
