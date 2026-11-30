@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 from collections import defaultdict
 from copy import deepcopy
 from datetime import date as Date
@@ -320,10 +321,56 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             if not rows and day != kst_date(now):
                 raise HTTPException(404, "그날 제공된 질문 기록이 없어요.")
             if not rows:
+                past_contents = list(
+                    session.scalars(
+                        select(DailyQuestion.content)
+                        .where(DailyQuestion.owner_id == owner_id)
+                        .order_by(DailyQuestion.provided_date.desc(), DailyQuestion.slot.desc())
+                    )
+                )
+                seen_order: list[str] = []
+                seen_set: set[str] = set()
+                for past in past_contents:
+                    qid = past.get("id") if isinstance(past, dict) else None
+                    if qid and qid not in seen_set:
+                        seen_set.add(qid)
+                        seen_order.append(qid)
+
                 seed = int(hashlib.sha256(owner_id.encode()).hexdigest()[:8], 16)
-                start = (Date.fromisoformat(day).toordinal() * 3 + seed) % len(BANK["daily"])
-                for slot in range(3):
-                    content = deepcopy(BANK["daily"][(start + slot) % len(BANK["daily"])])
+                shuffled = list(BANK["daily"])
+                random.Random(seed).shuffle(shuffled)
+                unseen = [item for item in shuffled if item["id"] not in seen_set]
+
+                chosen: list[dict] = []
+                chosen_ids: set[str] = set()
+                used_categories: set[str] = set()
+                for item in unseen:
+                    category = item.get("category")
+                    if category not in used_categories:
+                        chosen.append(item)
+                        chosen_ids.add(item["id"])
+                        if category:
+                            used_categories.add(category)
+                        if len(chosen) == 3:
+                            break
+                if len(chosen) < 3:
+                    for item in unseen:
+                        if item["id"] not in chosen_ids:
+                            chosen.append(item)
+                            chosen_ids.add(item["id"])
+                            if len(chosen) == 3:
+                                break
+                if len(chosen) < 3:
+                    by_id = {item["id"]: item for item in BANK["daily"]}
+                    for qid in reversed(seen_order):
+                        if qid in by_id and qid not in chosen_ids:
+                            chosen.append(by_id[qid])
+                            chosen_ids.add(qid)
+                            if len(chosen) == 3:
+                                break
+
+                for slot, item in enumerate(chosen):
+                    content = deepcopy(item)
                     content["version"] = BANK["version"]
                     row = DailyQuestion(id=str(uuid4()), owner_id=owner_id,
                                         provided_date=day, slot=slot, content=content,
@@ -431,9 +478,10 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             if row is None or row.owner_id != owner_id:
                 raise HTTPException(404, "질문을 찾을 수 없어요.")
             revoke_source(session, owner_id, "daily", row.id)
+            deleted_id = row.content.get("id") if isinstance(row.content, dict) else None
             row.deleted = True
             row.learning_included = False
-            row.content = {}
+            row.content = {"id": deleted_id} if deleted_id else {}
             row.pet_answer = None
             row.rating = row.answer = None
             return Response(status_code=204)
