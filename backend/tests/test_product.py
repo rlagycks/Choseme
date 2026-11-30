@@ -100,6 +100,7 @@ def test_pet_lifecycle_and_initial_answers(product_env):
         "name": "고르미",
         "temperament": "calm",
         "answers": {"meal": "warm", "place": "home"},
+        "age_confirmed": True,
     }
     created = client.post("/v1/pet", json=create_payload, headers=headers)
     assert created.status_code == 200
@@ -111,7 +112,12 @@ def test_pet_lifecycle_and_initial_answers(product_env):
     assert (
         client.post(
             "/v1/pet",
-            json={"name": "다른펫", "temperament": "curious", "answers": {}},
+            json={
+                "name": "다른펫",
+                "temperament": "curious",
+                "answers": {},
+                "age_confirmed": True,
+            },
             headers=headers,
         ).status_code
         == 409
@@ -141,7 +147,12 @@ def test_daily_questions_open_reactions_learning_and_delete(product_env):
     client, _, headers, now = product_env
     client.post(
         "/v1/pet",
-        json={"name": "고르미", "temperament": "curious", "answers": {}},
+        json={
+            "name": "고르미",
+            "temperament": "curious",
+            "answers": {},
+            "age_confirmed": True,
+        },
         headers=headers,
     )
 
@@ -219,7 +230,12 @@ def test_conversation_rewards_feedback_learning_and_delete(product_env):
     client, _, headers, _ = product_env
     client.post(
         "/v1/pet",
-        json={"name": "고르미", "temperament": "practical", "answers": {}},
+        json={
+            "name": "고르미",
+            "temperament": "practical",
+            "answers": {},
+            "age_confirmed": True,
+        },
         headers=headers,
     )
 

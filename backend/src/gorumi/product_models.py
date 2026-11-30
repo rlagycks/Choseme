@@ -16,6 +16,11 @@ class Pet(Base):
     temperament: Mapped[str] = mapped_column(String(16))
     creation_fingerprint: Mapped[str] = mapped_column(String(64), default="")
     initial_answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    age_confirmed: Mapped[bool] = mapped_column(Boolean, default=True)
+    shared_training_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    consent_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -66,3 +71,15 @@ class ConversationFeedback(Base):
     ratings: Mapped[dict] = mapped_column(JSON, default=dict)
     actual_choice: Mapped[str | None] = mapped_column(String(500), nullable=True)
     learning_included: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class PreferenceCorrection(Base):
+    __tablename__ = "preference_corrections"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("accounts.id"), index=True)
+    taste_key: Mapped[str] = mapped_column(String(512))
+    label: Mapped[str] = mapped_column(String(540))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "taste_key", name="uq_correction_owner_key"),
+    )

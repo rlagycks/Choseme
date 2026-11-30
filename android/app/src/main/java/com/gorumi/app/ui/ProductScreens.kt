@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +34,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gorumi.app.R
@@ -77,6 +81,7 @@ internal fun ProductContent(state: ProductUiState, onEvent: (ProductEvent) -> Un
                     ProductRoute.DAILY_HISTORY -> DailyListContent(state, onEvent, true)
                     ProductRoute.DAILY_DETAIL -> DailyDetailContent(state, onEvent)
                     ProductRoute.INITIAL_QUESTIONS -> InitialContent(state, onEvent)
+                    ProductRoute.TASTES -> TastesContent(state, onEvent)
                     ProductRoute.ACCOUNT -> AccountContent(state, onEvent, onAppEvent)
                     ProductRoute.MAIN -> Unit
                 }
@@ -178,9 +183,21 @@ private fun OnboardingContent(state: ProductUiState, onEvent: (ProductEvent) -> 
                 modifier = Modifier.fillMaxWidth().testTag("pet_name_input"),
             )
             Text("${temperamentLabel(draft.temperament)} · 선택한 취향 ${draft.answers.size}개", color = QuietInk)
+            ConsentCheckRow(
+                label = "만 14세 이상이에요 (필수)",
+                checked = draft.ageConfirmed,
+                enabled = !state.loading,
+                tag = "onboarding_age_confirm",
+            ) { update(draft.copy(ageConfirmed = it)) }
+            ConsentCheckRow(
+                label = "공용 모델 학습에 참여할게요 (선택 · 설정에서 언제든 철회)",
+                checked = draft.sharedTrainingConsent,
+                enabled = !state.loading,
+                tag = "onboarding_training_consent",
+            ) { update(draft.copy(sharedTrainingConsent = it)) }
             Button(
-                onClick = { onEvent(ProductEvent.CreatePet(draft.name.trim(), draft.temperament, draft.answers)) },
-                enabled = !state.loading && draft.name.trim().length in 1..20 && draft.temperament.isNotEmpty(),
+                onClick = { onEvent(ProductEvent.CreatePet(draft.name.trim(), draft.temperament, draft.answers, draft.ageConfirmed, draft.sharedTrainingConsent)) },
+                enabled = !state.loading && draft.name.trim().length in 1..20 && draft.temperament.isNotEmpty() && draft.ageConfirmed,
                 modifier = Modifier.fillMaxWidth().testTag("create_pet"),
             ) { Text("이름을 불러주고 만나기") }
             TextButton(onClick = { update(draft.copy(step = 1)) }, enabled = !state.loading) { Text("취향 답 다시 보기") }
@@ -318,10 +335,101 @@ private fun InitialContent(state: ProductUiState, onEvent: (ProductEvent) -> Uni
 }
 
 @Composable
+private fun TastesContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit) {
+    var pendingKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingLabel by rememberSaveable { mutableStateOf<String?>(null) }
+    SoftCard(color = CeladonLight) {
+        SmallLabel("고유 성격 · 계속 유지됨")
+        Text(temperamentLabel(state.pet?.temperament.orEmpty()), style = MaterialTheme.typography.titleLarge)
+        Text(
+            "처음 정한 고유 성격은 바뀌지 않아요. 아래 배운 취향은 대화와 질문 기록에서 찾아낸 경향이며, 맞지 않으면 정정할 수 있어요.",
+            color = QuietInk,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    if (state.loading && !state.tastesLoaded) {
+        Text("배운 취향을 불러오고 있어요", color = QuietInk, modifier = Modifier.testTag("tastes_loading"))
+    } else if (!state.loading && state.error == null && state.learnedTastes.isEmpty()) {
+        SoftCard(modifier = Modifier.testTag("tastes_learning_empty")) {
+            Text("아직 알아가는 중이에요", style = MaterialTheme.typography.titleMedium)
+            Text("오늘의 질문과 대화가 조금 더 쌓이면 펫이 배운 취향과 근거를 보여줄게요.", color = QuietInk, style = MaterialTheme.typography.bodyMedium)
+        }
+    } else {
+        state.learnedTastes.forEach { taste ->
+            SoftCard(modifier = Modifier.testTag("learned_taste_${taste.key}")) {
+                Text(taste.label, style = MaterialTheme.typography.titleLarge)
+                taste.evidence.forEach { ev ->
+                    SoftCard(color = Paper) {
+                        Text(ev.meaning, style = MaterialTheme.typography.titleMedium)
+                        if (ev.question.isNotBlank()) Text(ev.question, style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+                        if (ev.detail.isNotBlank()) Text(ev.detail, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                OutlinedButton(
+                    onClick = { pendingKey = taste.key; pendingLabel = taste.label },
+                    enabled = !state.loading,
+                    modifier = Modifier.fillMaxWidth().testTag("correct_taste_${taste.key}"),
+                ) { Text("이 취향은 아니에요") }
+            }
+        }
+    }
+    if (state.correctedTastes.isNotEmpty()) {
+        Text("정정한 취향", style = MaterialTheme.typography.headlineMedium)
+        state.correctedTastes.forEach { item ->
+            SoftCard(modifier = Modifier.testTag("corrected_taste_${item.key}")) {
+                Text(item.label, style = MaterialTheme.typography.titleMedium)
+                Text("정정일 · ${item.correctedAt}", style = MaterialTheme.typography.bodyMedium, color = QuietInk)
+                OutlinedButton(
+                    onClick = { onEvent(ProductEvent.RestoreTaste(item.key)) },
+                    enabled = !state.loading,
+                    modifier = Modifier.fillMaxWidth().testTag("restore_taste_${item.key}"),
+                ) { Text("다시 허용") }
+            }
+        }
+    }
+    if (pendingKey != null && pendingLabel != null) {
+        val key = pendingKey!!
+        val label = pendingLabel!!
+        Confirmation(
+            title = "이 취향을 정정할까요?",
+            message = "‘$label’ 경향을 펫이 배운 취향에서 제외해요. 언제든 아래에서 다시 허용할 수 있어요.",
+            confirm = "정정하기",
+            tag = "taste_correct_confirm",
+            onDismiss = { pendingKey = null; pendingLabel = null },
+        ) {
+            pendingKey = null
+            pendingLabel = null
+            onEvent(ProductEvent.CorrectTaste(key, label))
+        }
+    }
+}
+
+@Composable
 private fun AccountContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit, onAppEvent: (AppEvent) -> Unit) {
     var unlink by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
+    state.pet?.let { pet ->
+        SoftCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("공용 모델 학습 참여", style = MaterialTheme.typography.titleMedium)
+                    Text(if (pet.sharedTrainingConsent) "참여 중" else "참여하지 않음", color = QuietInk, style = MaterialTheme.typography.bodyMedium)
+                }
+                Switch(
+                    checked = pet.sharedTrainingConsent,
+                    onCheckedChange = { onEvent(ProductEvent.UpdateConsent(!pet.sharedTrainingConsent)) },
+                    enabled = !state.loading,
+                    modifier = Modifier.testTag("account_training_consent"),
+                )
+            }
+            Text(
+                "동의를 철회해도 내 펫의 행동, 성격, 성장 점수에는 전혀 영향을 주지 않아요.",
+                color = QuietInk,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     Text("로그인 수단", style = MaterialTheme.typography.headlineMedium)
     Text("연결된 수단으로 같은 펫과 기록을 이어가요. 다른 계정에 연결된 수단은 합치지 않아요.", color = QuietInk)
     listOf("google", "kakao").forEach { provider ->
@@ -448,6 +556,29 @@ internal fun RatingButtons(selected: String?, enabled: Boolean, tag: String, onS
 }
 
 @Composable
+private fun ConsentCheckRow(label: String, checked: Boolean, enabled: Boolean, tag: String, onCheckedChange: (Boolean) -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (checked) CeladonLight else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (checked) MaterialTheme.colorScheme.primary else CardBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .testTag(tag),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
 private fun ChoiceCard(title: String, description: String?, selected: Boolean, enabled: Boolean, tag: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick, enabled = enabled, shape = MaterialTheme.shapes.large,
@@ -485,4 +616,4 @@ internal fun stageResource(stage: String) = when (stage) { "baby" -> R.drawable.
 internal fun stageLabel(stage: String) = when (stage) { "baby" -> "아기"; "child" -> "어린이"; "adult" -> "어른"; else -> "단계 확인 중" }
 internal fun temperamentLabel(value: String) = when (value) { "calm" -> "차분한 성격"; "curious" -> "호기심 많은 성격"; "practical" -> "실속 있는 성격"; else -> "성격 확인 중" }
 private fun providerLabel(value: String) = if (value == "google") "Google" else "카카오"
-private fun routeTitle(route: ProductRoute) = when (route) { ProductRoute.DAILY_LIST, ProductRoute.DAILY_DETAIL -> "오늘의 질문"; ProductRoute.DAILY_HISTORY -> "질문 기록"; ProductRoute.INITIAL_QUESTIONS -> "처음 취향 질문"; ProductRoute.ACCOUNT -> "계정과 설정"; else -> "고르미" }
+private fun routeTitle(route: ProductRoute) = when (route) { ProductRoute.DAILY_LIST, ProductRoute.DAILY_DETAIL -> "오늘의 질문"; ProductRoute.DAILY_HISTORY -> "질문 기록"; ProductRoute.INITIAL_QUESTIONS -> "처음 취향 질문"; ProductRoute.TASTES -> "배운 취향"; ProductRoute.ACCOUNT -> "계정과 설정"; else -> "고르미" }

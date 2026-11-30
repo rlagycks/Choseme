@@ -10,7 +10,7 @@ from importlib.resources import files
 from threading import Lock
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import delete, select
 
 from gorumi.database import Conversation, RecommendationJob, utcnow
@@ -21,14 +21,23 @@ from gorumi.growth import (
     revoke_source,
     set_reward,
 )
-from gorumi.personalization import preference_context, select_personalized
-from gorumi.product_models import ConversationFeedback, DailyQuestion, GrowthEvent, Pet
+from gorumi.personalization import learned_tastes, preference_context, select_personalized
+from gorumi.pii import mask_pii
+from gorumi.product_models import (
+    ConversationFeedback,
+    DailyQuestion,
+    GrowthEvent,
+    Pet,
+    PreferenceCorrection,
+)
 from gorumi.product_schemas import (
+    ConsentInput,
     CreatePet,
     InitialAnswerInput,
     LearningInput,
     PetName,
     ReactionInput,
+    TasteCorrectionInput,
     ValueInput,
 )
 
@@ -68,7 +77,11 @@ def profile_response(session, owner_id, now):
                           "options": public_options(question), "answer": saved.get("option_id"),
                           "first_answered_date": first, "editable": first is None or first == day})
     return {"user_id": owner_id, "server_date": day, "pet": None if not pet else {
-        "name": pet.name, "temperament": pet.temperament, **growth_summary(session, owner_id, now),
+        "name": pet.name,
+        "temperament": pet.temperament,
+        "age_confirmed": pet.age_confirmed,
+        "shared_training_consent": pet.shared_training_consent,
+        **growth_summary(session, owner_id, now),
     }, "initial_questions": questions}
 
 
@@ -147,7 +160,7 @@ def award_ask_result(session, owner_id, conversation_id, *, now=None):
 
 def purge_product_data(session, owner_id):
     """Account deletion only; individual deletions retain anonymous reward receipts."""
-    for model in [ConversationFeedback, DailyQuestion, GrowthEvent, Pet]:
+    for model in [PreferenceCorrection, ConversationFeedback, DailyQuestion, GrowthEvent, Pet]:
         session.execute(delete(model).where(model.owner_id == owner_id))
 
 
@@ -184,11 +197,19 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                     )
                 return profile_response(session, owner_id, clock())
             now = clock()
-            pet = Pet(owner_id=owner_id, name=body.name, temperament=body.temperament,
-                      creation_fingerprint=fingerprint, initial_answers={
-                          qid: {"option_id": value, "first_date": kst_date(now)}
-                          for qid, value in body.answers.items()
-                      })
+            pet = Pet(
+                owner_id=owner_id,
+                name=body.name,
+                temperament=body.temperament,
+                creation_fingerprint=fingerprint,
+                initial_answers={
+                    qid: {"option_id": value, "first_date": kst_date(now)}
+                    for qid, value in body.answers.items()
+                },
+                age_confirmed=body.age_confirmed,
+                shared_training_consent=body.shared_training_consent,
+                consent_updated_at=now,
+            )
             session.add(pet)
             session.flush()
             for qid in body.answers:
@@ -202,6 +223,61 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             require_pet(session, owner_id).name = body.name
             session.flush()
             return profile_response(session, owner_id, clock())
+
+    @router.put("/consent")
+    def update_consent(body: ConsentInput, owner_id: str = owner):
+        with database.write_lock(), database.session.begin() as session:
+            mutation(session, owner_id)
+            pet = require_pet(session, owner_id)
+            now = clock()
+            pet.shared_training_consent = body.shared_training_consent
+            pet.consent_updated_at = now
+            session.flush()
+            return profile_response(session, owner_id, now)
+
+    @router.get("/tastes")
+    def get_tastes(owner_id: str = owner):
+        with database.session() as session:
+            require_pet(session, owner_id)
+            return learned_tastes(session, owner_id)
+
+    @router.post("/tastes/corrections")
+    def add_taste_correction(body: TasteCorrectionInput, owner_id: str = owner):
+        with database.write_lock(), database.session.begin() as session:
+            mutation(session, owner_id)
+            require_pet(session, owner_id)
+            existing = session.scalar(
+                select(PreferenceCorrection).where(
+                    PreferenceCorrection.owner_id == owner_id,
+                    PreferenceCorrection.taste_key == body.key,
+                )
+            )
+            if existing is None:
+                session.add(
+                    PreferenceCorrection(
+                        id=str(uuid4()),
+                        owner_id=owner_id,
+                        taste_key=body.key,
+                        label=body.label,
+                        created_at=clock(),
+                    )
+                )
+                session.flush()
+            return learned_tastes(session, owner_id)
+
+    @router.delete("/tastes/corrections")
+    def delete_taste_correction(key: str = Query(...), owner_id: str = owner):
+        with database.write_lock(), database.session.begin() as session:
+            mutation(session, owner_id)
+            require_pet(session, owner_id)
+            session.execute(
+                delete(PreferenceCorrection).where(
+                    PreferenceCorrection.owner_id == owner_id,
+                    PreferenceCorrection.taste_key == key,
+                )
+            )
+            session.flush()
+            return learned_tastes(session, owner_id)
 
     @router.put("/initial-answers/{question_id}")
     def initial_answer(question_id: str, body: InitialAnswerInput, owner_id: str = owner):
@@ -319,20 +395,21 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
             if row.pet_answer is None:
                 raise HTTPException(409, "펫의 답을 먼저 확인해 주세요.")
             now = clock()
+            value = mask_pii(body.value) if body.kind == "answer" else body.value
             old = getattr(row, body.kind)
             ever = getattr(row, body.kind + "_ever")
-            if old == body.value:
+            if old == value:
                 return daily_detail(row, now)
             if row.provided_date != kst_date(now):
-                if ever or body.value is None:
+                if ever or value is None:
                     raise HTTPException(409, "질문 제공일이 지나 이 반응은 바꿀 수 없어요.")
                 if not body.confirm_late:
                     raise HTTPException(
                         409,
                         "저장 후 수정·지우기가 불가능해요. 확인 후 저장해 주세요.",
                     )
-            setattr(row, body.kind, body.value)
-            if body.value is not None:
+            setattr(row, body.kind, value)
+            if value is not None:
                 setattr(row, body.kind + "_ever", True)
             sync_daily_rewards(session, row, now)
             return daily_detail(row, now)
@@ -440,7 +517,7 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                 RecommendationJob.status == "succeeded",
             ).limit(1)) is None:
                 raise HTTPException(409, "추천을 받은 뒤 실제 선택을 남겨 주세요.")
-            row.actual_choice = body.value
+            row.actual_choice = mask_pii(body.value)
             sync_conversation_rewards(session, row, clock())
             return feedback_response(row)
 

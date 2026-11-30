@@ -448,7 +448,10 @@ private fun PetScreen(state: AppUiState, onEvent: (AppEvent) -> Unit, product: P
         Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             if (product != null) {
                 ProductMessages(product, onProductEvent)
-                product.pet?.let { PetGrowthCard(it, product.loading, onProductEvent) }
+                product.pet?.let {
+                    PetGrowthCard(it, product.loading, onProductEvent)
+                    OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenTastes) }, modifier = Modifier.fillMaxWidth().testTag("open_tastes")) { Text("배운 취향 보기") }
+                }
                 OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenInitial) }, modifier = Modifier.fillMaxWidth().testTag("open_initial")) { Text("처음 취향 질문") }
                 OutlinedButton(onClick = { onProductEvent(ProductEvent.OpenDailyHistory) }, modifier = Modifier.fillMaxWidth().testTag("open_daily_history")) { Text("오늘의 질문 기록") }
             } else SoftCard(color = CeladonLight) {

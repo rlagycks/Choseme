@@ -1,7 +1,7 @@
 """Server-owned idempotent growth ledger, with immutable daily issuance consumption."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -16,7 +16,10 @@ DAILY_CAP = 10
 
 
 def kst_date(now: datetime | None = None) -> str:
-    return (now or utcnow()).astimezone(KST).date().isoformat()
+    dt = now or utcnow()
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(KST).date().isoformat()
 
 
 def lock_account(session, owner_id: str):

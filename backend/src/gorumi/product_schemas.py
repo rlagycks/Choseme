@@ -21,6 +21,15 @@ class PetName(ProductInput):
 class CreatePet(PetName):
     temperament: Literal["calm", "curious", "practical"]
     answers: dict[str, str] = Field(default_factory=dict, max_length=5)
+    age_confirmed: bool
+    shared_training_consent: bool = False
+
+    @field_validator("age_confirmed")
+    @classmethod
+    def must_be_confirmed(cls, value):
+        if not value:
+            raise ValueError("만 14세 이상만 이용할 수 있어요.")
+        return value
 
 
 class InitialAnswerInput(ProductInput):
@@ -39,3 +48,12 @@ class ValueInput(ProductInput):
 
 class LearningInput(ProductInput):
     included: bool
+
+
+class ConsentInput(ProductInput):
+    shared_training_consent: bool
+
+
+class TasteCorrectionInput(ProductInput):
+    key: str = Field(min_length=3, max_length=512, pattern=r"(?s)^(tag|name):.+$")
+    label: str = Field(min_length=1, max_length=540)

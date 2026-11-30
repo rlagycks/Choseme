@@ -18,6 +18,7 @@ from gorumi.auth import AuthService
 from gorumi.body_limit import BodyLimitMiddleware
 from gorumi.config import Settings
 from gorumi.database import CatalogCandidate, Conversation, Database, RecommendationJob
+from gorumi.pii import mask_pii
 from gorumi.product import create_product_router
 from gorumi.schemas import (
     ContinueConversation,
@@ -134,6 +135,13 @@ def create_app(
 
     def submit_transaction(payload: dict, owner_id: str, conversation_id: str | None):
         request_id = payload.pop("request_id")
+        if isinstance(payload.get("message"), str):
+            payload["message"] = mask_pii(payload["message"])
+        if isinstance(payload.get("candidates"), list):
+            payload["candidates"] = [
+                mask_pii(item) if isinstance(item, str) else item
+                for item in payload["candidates"]
+            ]
         fingerprint = hashlib.sha256(
             json.dumps(
                 {"conversation_id": conversation_id, "payload": payload},

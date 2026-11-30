@@ -31,6 +31,8 @@ import kotlinx.serialization.Serializable
     @SerialName("today_earned") val todayEarned: Int,
     @SerialName("daily_cap") val dailyCap: Int = 10,
     @SerialName("next_stage_at") val nextStageAt: Int? = null,
+    @SerialName("age_confirmed") val ageConfirmed: Boolean = true,
+    @SerialName("shared_training_consent") val sharedTrainingConsent: Boolean = false,
 )
 @Serializable data class InitialQuestion(
     val id: String,
@@ -46,7 +48,38 @@ import kotlinx.serialization.Serializable
     val pet: PetProfile? = null,
     @SerialName("initial_questions") val initialQuestions: List<InitialQuestion> = emptyList(),
 )
-@Serializable data class CreatePet(val name: String, val temperament: String, val answers: Map<String, String> = emptyMap())
+@Serializable data class CreatePet(
+    val name: String,
+    val temperament: String,
+    val answers: Map<String, String> = emptyMap(),
+    @SerialName("age_confirmed") val ageConfirmed: Boolean = true,
+    @SerialName("shared_training_consent") val sharedTrainingConsent: Boolean = false,
+)
+@Serializable data class ConsentUpdate(@SerialName("shared_training_consent") val sharedTrainingConsent: Boolean)
+@Serializable data class TasteEvidence(
+    @SerialName("source_type") val sourceType: String,
+    @SerialName("source_id") val sourceId: String,
+    val meaning: String,
+    val question: String,
+    val detail: String,
+)
+@Serializable data class LearnedTaste(
+    val key: String,
+    val label: String,
+    val evidence: List<TasteEvidence> = emptyList(),
+)
+@Serializable data class CorrectedTaste(
+    val key: String,
+    val label: String,
+    @SerialName("corrected_at") val correctedAt: String,
+)
+@Serializable data class LearnedTastes(
+    @SerialName("pet_temperament") val petTemperament: String? = null,
+    @SerialName("enough_evidence") val enoughEvidence: Boolean = false,
+    val tastes: List<LearnedTaste> = emptyList(),
+    val corrected: List<CorrectedTaste> = emptyList(),
+)
+@Serializable data class TasteCorrectionRequest(val key: String, val label: String)
 @Serializable data class RenamePet(val name: String)
 @Serializable data class InitialAnswer(@SerialName("option_id") val optionId: String?)
 @Serializable data class DailySummary(
@@ -107,6 +140,10 @@ interface ProductRepository {
     suspend fun profile(): ProductProfile
     suspend fun createPet(body: CreatePet): ProductProfile
     suspend fun renamePet(name: String): ProductProfile
+    suspend fun updateConsent(sharedTrainingConsent: Boolean): ProductProfile
+    suspend fun learnedTastes(): LearnedTastes
+    suspend fun correctTaste(key: String, label: String): LearnedTastes
+    suspend fun restoreTaste(key: String): LearnedTastes
     suspend fun initialAnswer(id: String, optionId: String?): ProductProfile
     suspend fun dailyQuestions(date: String? = null): DailyQuestions
     suspend fun dailyHistory(): DailyHistory

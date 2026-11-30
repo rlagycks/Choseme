@@ -111,6 +111,17 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.INITIAL_QUESTIONS)
                 updateVisibility(); refreshProfile()
             }
+            ProductEvent.OpenTastes -> runOperation {
+                mutableProduct.value = mutableProduct.value.copy(
+                    route = ProductRoute.TASTES,
+                    notice = null,
+                    tastesLoaded = false,
+                    learnedTastes = emptyList(),
+                    correctedTastes = emptyList(),
+                )
+                updateVisibility()
+                mutableProduct.value = api().learnedTastes().applyTo(mutableProduct.value)
+            }
             ProductEvent.OpenAccount -> {
                 mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.ACCOUNT, error = null, notice = null)
                 updateVisibility()
@@ -120,13 +131,22 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 saveDraft { it.saveOnboarding(event.value) }
             }
             is ProductEvent.CreatePet -> runOperation {
-                val result = api().createPet(CreatePet(event.name.trim(), event.temperament, event.answers))
+                val result = api().createPet(CreatePet(event.name.trim(), event.temperament, event.answers, event.ageConfirmed, event.sharedTrainingConsent))
                 mutableProduct.value = result.applyTo(mutableProduct.value).copy(route = ProductRoute.MAIN)
                 draftStore?.saveOnboarding(OnboardingUi())
                 connectConversation(); refreshDaily(); refreshRecords(); updateVisibility()
             }
             is ProductEvent.RenamePet -> runOperation { mutableProduct.value = api().renamePet(event.name.trim()).applyTo(mutableProduct.value) }
             is ProductEvent.InitialAnswer -> runOperation { mutableProduct.value = api().initialAnswer(event.id, event.optionId).applyTo(mutableProduct.value) }
+            is ProductEvent.CorrectTaste -> runOperation {
+                mutableProduct.value = api().correctTaste(event.key, event.label).applyTo(mutableProduct.value)
+            }
+            is ProductEvent.RestoreTaste -> runOperation {
+                mutableProduct.value = api().restoreTaste(event.key).applyTo(mutableProduct.value)
+            }
+            is ProductEvent.UpdateConsent -> runOperation {
+                mutableProduct.value = api().updateConsent(event.sharedTrainingConsent).applyTo(mutableProduct.value)
+            }
             is ProductEvent.DailyDraftChanged -> {
                 mutableProduct.value = mutableProduct.value.copy(dailyAnswerDraft = event.text)
                 mutableProduct.value.dailyDetail?.id?.let { id -> saveDraft { it.saveDraft("daily", id, event.text) } }
@@ -415,6 +435,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 mutableProduct.value = mutableProduct.value.copy(dailyDetail = detail.toUi(), serverDate = detail.serverDate)
             }
             ProductRoute.DAILY_HISTORY -> mutableProduct.value = mutableProduct.value.copy(dailyHistory = api().dailyHistory().questions.map(DailySummary::toUi))
+            ProductRoute.TASTES -> mutableProduct.value = api().learnedTastes().applyTo(mutableProduct.value)
             else -> Unit
         }
         refreshDaily(); refreshRecords()

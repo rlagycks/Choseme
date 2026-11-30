@@ -25,6 +25,10 @@ private interface ProductApi {
     @GET("v1/profile") suspend fun profile(): Response<ProductProfile>
     @POST("v1/pet") suspend fun createPet(@Body body: CreatePet): Response<ProductProfile>
     @PATCH("v1/pet") suspend fun rename(@Body body: RenamePet): Response<ProductProfile>
+    @PUT("v1/consent") suspend fun updateConsent(@Body body: ConsentUpdate): Response<ProductProfile>
+    @GET("v1/tastes") suspend fun learnedTastes(): Response<LearnedTastes>
+    @POST("v1/tastes/corrections") suspend fun correctTaste(@Body body: TasteCorrectionRequest): Response<LearnedTastes>
+    @DELETE("v1/tastes/corrections") suspend fun restoreTaste(@Query("key") key: String): Response<LearnedTastes>
     @PUT("v1/initial-answers/{id}") suspend fun initial(@Path("id") id: String, @Body body: InitialAnswer): Response<ProductProfile>
     @GET("v1/daily-questions") suspend fun daily(@Query("date") date: String?): Response<DailyQuestions>
     @GET("v1/daily-history") suspend fun dailyHistory(): Response<DailyHistory>
@@ -54,6 +58,10 @@ class RetrofitProductRepository private constructor(private val api: ProductApi)
     override suspend fun profile() = api.profile().required()
     override suspend fun createPet(body: CreatePet) = api.createPet(body).required()
     override suspend fun renamePet(name: String) = api.rename(RenamePet(name)).required()
+    override suspend fun updateConsent(sharedTrainingConsent: Boolean) = api.updateConsent(ConsentUpdate(sharedTrainingConsent)).required()
+    override suspend fun learnedTastes() = api.learnedTastes().required()
+    override suspend fun correctTaste(key: String, label: String) = api.correctTaste(TasteCorrectionRequest(key, label)).required()
+    override suspend fun restoreTaste(key: String) = api.restoreTaste(key).required()
     override suspend fun initialAnswer(id: String, optionId: String?) = api.initial(id, InitialAnswer(optionId)).required()
     override suspend fun dailyQuestions(date: String?) = api.daily(date).required()
     override suspend fun dailyHistory() = api.dailyHistory().required()
