@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from threading import RLock
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -12,9 +11,6 @@ from gorumi.accounts import Account
 from gorumi.database import utcnow
 from gorumi.product_models import GrowthEvent, Pet
 
-# The deployment currently runs one API process. PostgreSQL account row locks remain the
-# cross-connection authority; this also makes the SQLite test engine deterministic.
-PRODUCT_LOCK = RLock()
 KST = ZoneInfo("Asia/Seoul")
 DAILY_CAP = 10
 

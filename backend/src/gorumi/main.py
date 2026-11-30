@@ -4,7 +4,6 @@ import hashlib
 import json
 from contextlib import asynccontextmanager
 from importlib.resources import files
-from threading import Lock
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -41,7 +40,14 @@ def job_response(job: RecommendationJob) -> JobResponse:
     )
 
 
-def create_app(settings=None, database=None, ranker=None, recommender=None, identity_verifier=None, clock=None) -> FastAPI:
+def create_app(
+    settings=None,
+    database=None,
+    ranker=None,
+    recommender=None,
+    identity_verifier=None,
+    clock=None,
+) -> FastAPI:
     settings = settings or Settings()
     owns_database = database is None
     database = database or Database(settings.database_url)
@@ -107,7 +113,6 @@ def create_app(settings=None, database=None, ranker=None, recommender=None, iden
     owner = auth.owner
     app.include_router(auth.router())
     app.include_router(create_product_router(database, owner, ranker, settings, clock=clock))
-    submission_lock = Lock()
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
@@ -123,8 +128,8 @@ def create_app(settings=None, database=None, ranker=None, recommender=None, iden
             )
 
     def submit(payload: dict, owner_id: str, conversation_id: str | None):
-        # One API process is supported; serialize acceptance, not expensive inference.
-        with submission_lock:
+        # Serialize acceptance on SQLite; PostgreSQL row locks handle per-conversation concurrency.
+        with database.write_lock():
             return submit_transaction(payload, owner_id, conversation_id)
 
     def submit_transaction(payload: dict, owner_id: str, conversation_id: str | None):

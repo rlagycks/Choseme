@@ -73,9 +73,11 @@ class LayaRanker:
         if context.get("temperament"):
             state["pet_temperament"] = context["temperament"]
         if context.get("has_preferences"):
-            state["explicit_preference_tags"] = dict(list(context.get("preferred_tags", {}).items())[:8])
+            tags_items = list(context.get("preferred_tags", {}).items())[:8]
+            names_items = list(context.get("preferred_names", {}).items())[:8]
+            state["explicit_preference_tags"] = dict(tags_items)
             state["explicit_preference_choices"] = {
-                name[:80]: score for name, score in list(context.get("preferred_names", {}).items())[:8]
+                name[:80]: score for name, score in names_items
             }
         questions = {
             "pick": {

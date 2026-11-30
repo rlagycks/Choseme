@@ -96,7 +96,11 @@ def test_pet_lifecycle_and_initial_answers(product_env):
     assert profile.json()["pet"] is None
     assert len(profile.json()["initial_questions"]) == 5
 
-    create_payload = {"name": "고르미", "temperament": "calm", "answers": {"meal": "warm", "place": "home"}}
+    create_payload = {
+        "name": "고르미",
+        "temperament": "calm",
+        "answers": {"meal": "warm", "place": "home"},
+    }
     created = client.post("/v1/pet", json=create_payload, headers=headers)
     assert created.status_code == 200
     assert created.json()["pet"]["name"] == "고르미"
@@ -123,10 +127,10 @@ def test_pet_lifecycle_and_initial_answers(product_env):
     assert cleared.json()["pet"]["score"] == 1
 
     now[0] += timedelta(days=1)
-    assert (
-        client.put("/v1/initial-answers/meal", json={"option_id": "light"}, headers=headers).status_code
-        == 409
+    late_edit = client.put(
+        "/v1/initial-answers/meal", json={"option_id": "light"}, headers=headers
     )
+    assert late_edit.status_code == 409
     # Unanswered question can still be answered on a later day.
     later = client.put("/v1/initial-answers/company", json={"option_id": "alone"}, headers=headers)
     assert later.status_code == 200
@@ -135,7 +139,11 @@ def test_pet_lifecycle_and_initial_answers(product_env):
 
 def test_daily_questions_open_reactions_learning_and_delete(product_env):
     client, _, headers, now = product_env
-    client.post("/v1/pet", json={"name": "고르미", "temperament": "curious", "answers": {}}, headers=headers)
+    client.post(
+        "/v1/pet",
+        json={"name": "고르미", "temperament": "curious", "answers": {}},
+        headers=headers,
+    )
 
     daily = client.get("/v1/daily-questions", headers=headers)
     assert daily.status_code == 200
@@ -209,7 +217,11 @@ def test_daily_questions_open_reactions_learning_and_delete(product_env):
 
 def test_conversation_rewards_feedback_learning_and_delete(product_env):
     client, _, headers, _ = product_env
-    client.post("/v1/pet", json={"name": "고르미", "temperament": "practical", "answers": {}}, headers=headers)
+    client.post(
+        "/v1/pet",
+        json={"name": "고르미", "temperament": "practical", "answers": {}},
+        headers=headers,
+    )
 
     rid1 = str(uuid4())
     conv = client.post(

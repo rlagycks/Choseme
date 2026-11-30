@@ -38,20 +38,38 @@ def preference_context(session, owner_id):
                     tags[tag] += delta
         if row.answer and row.answer not in {x["text"] for x in row.content["options"]}:
             names[row.answer] += 2
-    feedback = session.scalars(select(ConversationFeedback).where(
-        ConversationFeedback.owner_id == owner_id,
-        ConversationFeedback.learning_included.is_(True),
-    ).limit(100))
+    feedback = list(
+        session.scalars(
+            select(ConversationFeedback)
+            .where(
+                ConversationFeedback.owner_id == owner_id,
+                ConversationFeedback.learning_included.is_(True),
+            )
+            .limit(100)
+        )
+    )
+    job_ids = {job_id for row in feedback if row.ratings for job_id in row.ratings}
+    jobs_by_id: dict[str, RecommendationJob] = {}
+    if job_ids:
+        jobs_by_id = {
+            job.id: job
+            for job in session.scalars(
+                select(RecommendationJob).where(
+                    RecommendationJob.id.in_(list(job_ids)),
+                    RecommendationJob.owner_id == owner_id,
+                )
+            )
+        }
     for row in feedback:
         if row.actual_choice:
             names[row.actual_choice] += 2
         if row.ratings:
-            jobs = session.scalars(select(RecommendationJob).where(
-                RecommendationJob.id.in_(list(row.ratings)), RecommendationJob.owner_id == owner_id,
-            ))
-            for job in jobs:
+            for job_id, rating in row.ratings.items():
+                job = jobs_by_id.get(job_id)
+                if job is None:
+                    continue
                 candidate = (job.result or {}).get("recommendation") or {}
-                delta = {"like": 1, "dislike": -1}.get(row.ratings.get(job.id), 0)
+                delta = {"like": 1, "dislike": -1}.get(rating, 0)
                 if candidate.get("name"):
                     names[candidate["name"]] += delta
                     for tag in candidate.get("tags", []):
@@ -66,16 +84,21 @@ def preference_context(session, owner_id):
 def preference_score(candidate, context):
     tags = context.get("preferred_tags", {})
     names = context.get("preferred_names", {})
-    return 2 * names.get(candidate["name"], 0) + sum(tags.get(tag, 0) for tag in candidate.get("tags", []))
+    tag_score = sum(tags.get(tag, 0) for tag in candidate.get("tags", []))
+    return 2 * names.get(candidate["name"], 0) + tag_score
 
 
 def temperament_bonus(candidate, context):
     attributes = candidate.get("attributes", {})
     temperament = context.get("temperament")
     if temperament == "practical":
-        return 0.2 * (attributes.get("effort") == "low") + 0.2 * (attributes.get("cost_level") in {"low", "free"})
+        low_effort = attributes.get("effort") == "low"
+        low_cost = attributes.get("cost_level") in {"low", "free"}
+        return 0.2 * low_effort + 0.2 * low_cost
     if temperament == "calm":
-        return 0.2 * ("차분한" in candidate.get("tags", [])) + 0.1 * (attributes.get("effort") == "low")
+        calm_tag = "차분한" in candidate.get("tags", [])
+        low_effort = attributes.get("effort") == "low"
+        return 0.2 * calm_tag + 0.1 * low_effort
     if temperament == "curious":
         return 0.2 * ("새로운" in candidate.get("tags", []))
     return 0.0
@@ -83,7 +106,11 @@ def temperament_bonus(candidate, context):
 
 def select_personalized(candidates, ranked, context):
     by_id = {candidate["id"]: candidate for candidate in candidates}
-    winner = min(ranked[:3], key=lambda key: (
-        -preference_score(by_id[key], context), ranked.index(key) * 0.1 - temperament_bonus(by_id[key], context),
-    ))
+    winner = min(
+        ranked[:3],
+        key=lambda key: (
+            -preference_score(by_id[key], context),
+            ranked.index(key) * 0.1 - temperament_bonus(by_id[key], context),
+        ),
+    )
     return by_id[winner]

@@ -9,7 +9,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.exc import DBAPIError
 
 from gorumi.database import Conversation, RecommendationJob, utcnow
-from gorumi.growth import PRODUCT_LOCK, lock_account
+from gorumi.growth import lock_account
 from gorumi.personalization import preference_context
 from gorumi.product import award_ask_result
 from gorumi.product_models import ConversationFeedback
@@ -95,11 +95,17 @@ class RecommendationWorker:
             state = dict(conversation.state)
             previous = session.scalars(
                 select(RecommendationJob)
-                .outerjoin(ConversationFeedback, ConversationFeedback.conversation_id == RecommendationJob.conversation_id)
+                .outerjoin(
+                    ConversationFeedback,
+                    ConversationFeedback.conversation_id == RecommendationJob.conversation_id,
+                )
                 .where(
                     RecommendationJob.owner_id == job.owner_id,
                     RecommendationJob.status == "succeeded",
-                    or_(ConversationFeedback.conversation_id.is_(None), ConversationFeedback.learning_included.is_(True)),
+                    or_(
+                        ConversationFeedback.conversation_id.is_(None),
+                        ConversationFeedback.learning_included.is_(True),
+                    ),
                 )
                 .order_by(RecommendationJob.created_at.desc())
                 .limit(20)
@@ -153,12 +159,16 @@ class RecommendationWorker:
                 self.stop_event.wait(self.interval)
 
     def store_result(self, request_id: str, result: dict | None):
-        with PRODUCT_LOCK, self.database.session.begin() as session:
+        with self.database.write_lock(), self.database.session.begin() as session:
             job = session.get(RecommendationJob, request_id)
             if job is None or job.status != "running":
                 return
             lock_account(session, job.owner_id)
-            job = session.scalar(select(RecommendationJob).where(RecommendationJob.id == request_id).execution_options(populate_existing=True))
+            job = session.scalar(
+                select(RecommendationJob)
+                .where(RecommendationJob.id == request_id)
+                .execution_options(populate_existing=True)
+            )
             if job is None or job.status != "running":
                 return
             conversation = session.get(Conversation, job.conversation_id)

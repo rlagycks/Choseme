@@ -51,12 +51,22 @@ def test_deferred_reward_is_first_decided_on_reinclude(db):
         assert growth_summary(session, "owner", tomorrow)["score"] == 1
 
 
-@pytest.mark.parametrize("count,stage,next_at", [(0,"baby",30),(29,"baby",30),(30,"child",100),(99,"child",100),(100,"adult",None)])
+@pytest.mark.parametrize(
+    "count,stage,next_at",
+    [
+        (0, "baby", 30),
+        (29, "baby", 30),
+        (30, "child", 100),
+        (99, "child", 100),
+        (100, "adult", None),
+    ],
+)
 def test_stage_boundaries(db, count, stage, next_at):
     now = datetime(2026, 1, 1, tzinfo=UTC)
     with db.session.begin() as session:
         for i in range(count):
-            set_reward(session, "owner", "ask", str(i), "recommendation", True, now=now + timedelta(days=i//10))
+            reward_time = now + timedelta(days=i // 10)
+            set_reward(session, "owner", "ask", str(i), "recommendation", True, now=reward_time)
         value = growth_summary(session, "owner", now)
         assert value["stage"] == stage
         assert value["next_stage_at"] == next_at
