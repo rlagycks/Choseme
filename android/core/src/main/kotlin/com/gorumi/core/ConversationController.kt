@@ -179,6 +179,51 @@ class ConversationController(
         }
     }
 
+    suspend fun forgetConversation(id: String) {
+        if (!initialized) {
+            try {
+                persistence.withLock {
+                    if (!initialized) snapshot = store.load()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showStorageError()
+                return
+            }
+        }
+        val wasCurrent = snapshot.currentConversationId == id
+        if (wasCurrent) {
+            generation += 1
+            operation?.cancel()
+            operation = null
+            render(isBusy = false)
+        }
+        val revision = draftRevision
+        try {
+            persist { current ->
+                val isCurrent = current.currentConversationId == id
+                current.copy(
+                    currentConversationId = if (isCurrent) null else current.currentConversationId,
+                    draft = if (isCurrent) "" else current.draft,
+                    pending = if (isCurrent || current.pending?.conversationId == id) null else current.pending,
+                    lastRequest = if (isCurrent || current.lastRequest?.conversationId == id) null else current.lastRequest,
+                    conversations = current.conversations.filterNot { it.conversationId == id },
+                )
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showStorageError()
+            return
+        }
+        if (wasCurrent) clearDraftIfUnchanged(revision)
+        render(
+            isBusy = if (wasCurrent) false else state.value.isBusy,
+            error = if (wasCurrent) null else state.value.error,
+        )
+    }
+
     fun resume() {
         visible = true
         if (initialized) recoverIfNeeded() else initialize()

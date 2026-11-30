@@ -43,10 +43,13 @@ class GorumiAppTest {
         )
         val events = mutableListOf<AppEvent>()
         compose.setContent {
-            GorumiApp(state.value) { event ->
-                events += event
-                if (event is AppEvent.DraftChanged) state.value = state.value.copy(draft = event.text)
-            }
+            GorumiApp(
+                state.value,
+                onEvent = { event ->
+                    events += event
+                    if (event is AppEvent.DraftChanged) state.value = state.value.copy(draft = event.text)
+                },
+            )
         }
         compose.onNodeWithText("후보를 알려주세요").assertIsDisplayed()
         compose.onNodeWithTag("ask_input").performTextInput("책, 머그컵, 꽃")

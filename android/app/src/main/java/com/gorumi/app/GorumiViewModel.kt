@@ -1,11 +1,14 @@
 package com.gorumi.app
 
 import android.app.Application
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.gorumi.app.ui.*
 import com.gorumi.core.*
+import com.kakao.sdk.common.model.ClientError
+import com.kakao.sdk.common.model.ClientErrorCause
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -90,7 +93,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                     ProductRoute.DAILY_DETAIL -> ProductRoute.DAILY_LIST
                     ProductRoute.DAILY_HISTORY -> ProductRoute.DAILY_LIST
                     else -> if (session == null) ProductRoute.LOGIN else ProductRoute.MAIN
-                }, error = null)
+                }, error = null, notice = null)
                 updateVisibility()
             }
             ProductEvent.OpenDailyList -> runOperation {
@@ -109,7 +112,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 updateVisibility(); refreshProfile()
             }
             ProductEvent.OpenAccount -> {
-                mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.ACCOUNT, error = null)
+                mutableProduct.value = mutableProduct.value.copy(route = ProductRoute.ACCOUNT, error = null, notice = null)
                 updateVisibility()
             }
             is ProductEvent.OnboardingDraftChanged -> {
@@ -175,18 +178,30 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             }
             ProductEvent.DeleteConversation -> runOperation {
                 val id = requireNotNull(controller?.state?.value?.conversationId)
-                api().deleteConversation(id); controller?.forgetConversation(id)
+                api().deleteConversation(id)
+                controller?.forgetConversation(id)
+                serverConversations = serverConversations?.filterNot { it.id == id }
                 draftStore?.saveDraft("actual", id, "")
-                mutableProduct.value = mutableProduct.value.copy(currentConversationId = null, currentRequestId = null, feedbackLoaded = false, actualChoiceDraft = "")
+                mutableProduct.value = mutableProduct.value.copy(
+                    currentConversationId = null,
+                    currentRequestId = null,
+                    feedbackLoaded = false,
+                    actualChoiceDraft = "",
+                )
+                render()
                 refreshProfile(); refreshRecords()
             }
         }
     }
 
-    suspend fun oauth(event: ProductEvent.OAuth, tokenProvider: suspend (String?) -> String) {
+    suspend fun oauth(
+        event: ProductEvent.OAuth,
+        tokenProvider: suspend (String?) -> String,
+        onDeleted: (suspend () -> Unit)? = null,
+    ) {
         if (mutableProduct.value.loading) return
         val ticket = generation
-        mutableProduct.value = mutableProduct.value.copy(loading = true, error = null)
+        mutableProduct.value = mutableProduct.value.copy(loading = true, error = null, notice = null)
         try {
             val configured = requireNotNull(settings)
             val publicApi = RetrofitProductRepository.create(configured.baseUrl)
@@ -203,13 +218,39 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                     val account = session
                     draftStore?.clear()
                     if (account != null) File(getApplication<Application>().noBackupFilesDir, "session-${accountNamespace(configured.baseUrl, account.userId)}.json").delete()
-                    signOutLocal()
+                    clearProviderCredentials(onDeleted)
+                    if (ticket == generation) signOutLocal()
                 }
                 else -> error("Unsupported authentication action")
             }
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { if (ticket == generation) showError(error) }
-        finally { if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(loading = false) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (ticket == generation) {
+                if (isUserCancelledOAuth(error)) {
+                    mutableProduct.value = mutableProduct.value.copy(notice = "인증 확인이 취소됐어요.")
+                } else {
+                    showError(error)
+                }
+            }
+        } finally {
+            if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(loading = false)
+        }
+    }
+
+    suspend fun logout(onCleared: (suspend () -> Unit)? = null) {
+        if (mutableProduct.value.loading) return
+        val ticket = generation
+        mutableProduct.value = mutableProduct.value.copy(loading = true, error = null, notice = null)
+        try {
+            logoutInternal(onCleared, ticket)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (ticket == generation) showError(error)
+        } finally {
+            if (ticket == generation) mutableProduct.value = mutableProduct.value.copy(loading = false)
+        }
     }
 
     private fun selectTab(value: AppTab) {
@@ -421,7 +462,29 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
             developmentEnabled = mutableProduct.value.developmentEnabled, error = "로그인이 만료됐어요. 다시 로그인하면 이전 대화를 이어갈 수 있어요.")
         viewModelScope.launch { sessionStore.clear() }
     }
-    private suspend fun logoutInternal() { api().logout(); signOutLocal() }
+    private suspend fun logoutInternal(
+        onCleared: (suspend () -> Unit)? = null,
+        ticket: Int = generation,
+    ) {
+        api().logout()
+        clearProviderCredentials(onCleared)
+        if (ticket == generation) signOutLocal()
+    }
+
+    private suspend fun clearProviderCredentials(clear: (suspend () -> Unit)?) {
+        if (clear == null) return
+        try {
+            clear()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Server logout/deletion already succeeded; local credential cleanup is best-effort.
+        }
+    }
+
+    private fun isUserCancelledOAuth(error: Exception): Boolean =
+        error is GetCredentialCancellationException ||
+            (error is ClientError && error.reason == ClientErrorCause.Cancelled)
     private suspend fun signOutLocal() {
         sessionStore.clear(); disconnectConversation(); session = null; serverConversations = null; draftStore = null
         repository = settings?.let { RetrofitProductRepository.create(it.baseUrl) }
