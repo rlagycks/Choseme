@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from importlib.resources import files
 
 from sqlalchemy import or_, select
@@ -17,6 +18,67 @@ from gorumi.product_models import (
 )
 
 _INITIAL = json.loads(files("gorumi").joinpath("data/questions.json").read_text())["initial"]
+
+_SYNONYM_GROUPS: tuple[set[str], ...] = ({"따뜻한", "따뜻함"}, {"차분한", "차분함"})
+
+TEMPERAMENT_LABELS: dict[str, str] = {
+    "calm": "차분한 성격",
+    "curious": "호기심 많은 성격",
+    "practical": "실속 있는 성격",
+}
+
+_TAG_TO_CATALOG_TAGS: dict[str, set[str]] = {
+    "따뜻한": {"따뜻함", "국물", "국", "찌개", "죽"},
+    "차분한": {"차분함", "휴식", "읽기", "감상"},
+    "가벼운": {"가벼운식사", "샐러드", "간식", "샌드위치"},
+    "간단한": {"간편식", "한그릇"},
+    "저렴한": {"실속"},
+    "실내": {"집"},
+    "산책": {"야외", "자연"},
+    "운동": {"몸움직이기", "활동"},
+    "창작": {"만들기", "공예", "미술", "쓰기", "요리"},
+    "새로운": {"호기심", "다른식문화", "배우기", "문화", "관찰"},
+    "다양한": {"다른식문화", "호기심", "문화"},
+}
+
+_TAG_TO_ATTRS: dict[str, Callable[[dict], bool]] = {
+    "간단한": lambda attrs: attrs.get("effort") == "low",
+    "저렴한": lambda attrs: attrs.get("cost_level") in {"free", "low"},
+    "혼자": lambda attrs: attrs.get("company") == "alone",
+    "실내": lambda attrs: attrs.get("indoor") is True,
+}
+
+
+def _expand_tag(tag: str) -> set[str]:
+    expanded = {tag}
+    for group in _SYNONYM_GROUPS:
+        if tag in group:
+            expanded.update(group)
+    return expanded
+
+
+def _expand_corrected_keys(corrected_keys: set[str]) -> set[str]:
+    expanded = set(corrected_keys)
+    for key in corrected_keys:
+        if not key.startswith("tag:"):
+            continue
+        expanded.update(f"tag:{synonym}" for synonym in _expand_tag(key[4:]))
+    return expanded
+
+
+def _tag_matches_candidate(tag: str, candidate: dict) -> bool:
+    cand_tags = set(candidate.get("tags") or [])
+    attrs = candidate.get("attributes") or {}
+    for variant in _expand_tag(tag):
+        if variant in cand_tags:
+            return True
+        mapped_tags = _TAG_TO_CATALOG_TAGS.get(variant)
+        if mapped_tags and (cand_tags & mapped_tags):
+            return True
+        attr_fn = _TAG_TO_ATTRS.get(variant)
+        if attr_fn is not None and attr_fn(attrs):
+            return True
+    return False
 
 
 def _taste_label(taste_key: str) -> str:
@@ -199,7 +261,7 @@ def preference_context(session, owner_id):
         .where(Pet.owner_id == owner_id)
     ).all()
     pet = pet_rows[0][0] if pet_rows else None
-    corrected_keys = {row[1] for row in pet_rows if row[1] is not None}
+    corrected_keys = _expand_corrected_keys({row[1] for row in pet_rows if row[1] is not None})
 
     daily, feedback = _load_daily_and_feedback(session, owner_id)
     job_ids = {job_id for row in feedback if row.ratings for job_id in row.ratings}
@@ -245,7 +307,7 @@ def learned_tastes(session, owner_id) -> dict:
             .order_by(PreferenceCorrection.created_at.desc(), PreferenceCorrection.taste_key)
         )
     )
-    corrected_keys = {row.taste_key for row in corrections}
+    corrected_keys = _expand_corrected_keys({row.taste_key for row in corrections})
 
     daily, feedback = _load_daily_and_feedback(session, owner_id)
     conv_ids = [row.conversation_id for row in feedback]
@@ -321,26 +383,85 @@ def learned_tastes(session, owner_id) -> dict:
 
 
 def preference_score(candidate, context):
-    tags = context.get("preferred_tags", {})
+    preferred_tags = context.get("preferred_tags", {})
     names = context.get("preferred_names", {})
-    tag_score = sum(tags.get(tag, 0) for tag in candidate.get("tags", []))
+    tag_score = sum(
+        delta
+        for tag, delta in preferred_tags.items()
+        if _tag_matches_candidate(tag, candidate)
+    )
     return 2 * names.get(candidate["name"], 0) + tag_score
 
 
 def temperament_bonus(candidate, context):
-    attributes = candidate.get("attributes", {})
+    attributes = candidate.get("attributes") or {}
+    tags = set(candidate.get("tags") or [])
     temperament = context.get("temperament")
     if temperament == "practical":
-        low_effort = attributes.get("effort") == "low"
-        low_cost = attributes.get("cost_level") in {"low", "free"}
-        return 0.2 * low_effort + 0.2 * low_cost
+        return (
+            0.25 * (attributes.get("effort") == "low")
+            + 0.25 * (attributes.get("cost_level") in {"low", "free"})
+            + 0.15 * bool(tags & {"실속", "간편식"})
+        )
     if temperament == "calm":
-        calm_tag = "차분한" in candidate.get("tags", [])
-        low_effort = attributes.get("effort") == "low"
-        return 0.2 * calm_tag + 0.1 * low_effort
+        return (
+            0.25 * bool(tags & {"차분한", "차분함", "휴식", "읽기", "감상", "따뜻함", "부드러움"})
+            + 0.15 * (attributes.get("effort") == "low")
+            + 0.10 * (attributes.get("indoor") is True)
+        )
     if temperament == "curious":
-        return 0.2 * ("새로운" in candidate.get("tags", []))
+        return (
+            0.30
+            * bool(
+                tags
+                & {
+                    "새로운",
+                    "호기심",
+                    "다른식문화",
+                    "배우기",
+                    "문화",
+                    "창작",
+                    "만들기",
+                    "공예",
+                    "미술",
+                    "관찰",
+                }
+            )
+            + 0.20
+            * (
+                candidate.get("family")
+                in {
+                    "world_plate",
+                    "global_noodles",
+                    "culture",
+                    "learning",
+                    "craft",
+                    "drawing_design",
+                    "cooking_hobby",
+                }
+            )
+        )
     return 0.0
+
+
+def explain_personalization(candidate: dict, context: dict) -> dict:
+    preferred_tags = context.get("preferred_tags", {})
+    preferred_names = context.get("preferred_names", {})
+    matched_name = candidate["name"] if preferred_names.get(candidate["name"], 0) > 0 else None
+    matched_tags = [
+        tag
+        for tag, delta in sorted(
+            preferred_tags.items(),
+            key=lambda item: (-item[1], item[0]),
+        )
+        if delta > 0 and _tag_matches_candidate(tag, candidate)
+    ][:2]
+    return {
+        "matched_name": matched_name,
+        "matched_tags": matched_tags,
+        "temperament": context.get("temperament"),
+        "temperament_matched": temperament_bonus(candidate, context) > 0,
+    }
 
 
 def select_personalized(candidates, ranked, context):

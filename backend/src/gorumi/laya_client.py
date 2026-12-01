@@ -14,6 +14,30 @@ class ModelUnavailable(RuntimeError):
     """The configured model could not load or produce a valid decision."""
 
 
+def _candidate_criterion(item: dict, *, compact: bool = False) -> str:
+    if compact or item.get("domain") == "user":
+        return item["name"]
+    hints: list[str] = []
+    for tag in (item.get("tags") or [])[:2]:
+        if tag and tag not in hints:
+            hints.append(tag)
+    attrs = item.get("attributes") or {}
+    cost_level = attrs.get("cost_level")
+    if cost_level == "free":
+        hints.append("무료")
+    elif cost_level == "low":
+        hints.append("저렴")
+    if attrs.get("effort") == "low":
+        hints.append("간편")
+    minutes = attrs.get("duration_minutes")
+    if minutes is not None:
+        hints.append(f"{minutes}분")
+    deduped = list(dict.fromkeys(hints))[:3]
+    if not deduped:
+        return item["name"]
+    return f"{item['name']} ({'·'.join(deduped)})"
+
+
 class LayaRanker:
     def __init__(self, model_id: str, revision: str, device: str = "cpu") -> None:
         if not re.fullmatch(r"[a-fA-F0-9]{40}", revision):
@@ -58,14 +82,20 @@ class LayaRanker:
                 self._error = type(exc).__name__
                 raise ModelUnavailable("Laya checkpoint loading failed") from exc
 
-    def rank(self, question: str, candidates: list[dict], context: dict) -> list[str]:
-        if not self.ready:
-            raise ModelUnavailable("Laya is not ready")
-        if not 1 <= len(candidates) <= 16:
-            raise ValueError("Compare between 1 and 16 candidates per Laya request")
-        labels = {chr(65 + i): item for i, item in enumerate(candidates)}
-        criteria = {label: item["name"] for label, item in labels.items()}
-        state = {
+    @staticmethod
+    def _build_request(
+        question: str,
+        candidates: list[dict],
+        context: dict,
+        *,
+        compact: bool,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        limit = 3 if compact else 8
+        criteria = {
+            chr(65 + i): _candidate_criterion(item, compact=compact)
+            for i, item in enumerate(candidates)
+        }
+        state: dict[str, Any] = {
             "question": question,
             "current_conditions": context.get("constraints", {}),
             "instruction": "Choose one suitable option from the prefiltered candidates.",
@@ -73,8 +103,8 @@ class LayaRanker:
         if context.get("temperament"):
             state["pet_temperament"] = context["temperament"]
         if context.get("has_preferences"):
-            tags_items = list(context.get("preferred_tags", {}).items())[:8]
-            names_items = list(context.get("preferred_names", {}).items())[:8]
+            tags_items = list(context.get("preferred_tags", {}).items())[:limit]
+            names_items = list(context.get("preferred_names", {}).items())[:limit]
             state["explicit_preference_tags"] = dict(tags_items)
             state["explicit_preference_choices"] = {
                 name[:80]: score for name, score in names_items
@@ -86,16 +116,39 @@ class LayaRanker:
                 "criteria": criteria,
             }
         }
+        return state, questions
+
+    def rank(self, question: str, candidates: list[dict], context: dict) -> list[str]:
+        if not self.ready:
+            raise ModelUnavailable("Laya is not ready")
+        if not 1 <= len(candidates) <= 16:
+            raise ValueError("Compare between 1 and 16 candidates per Laya request")
+        labels = {chr(65 + i): item for i, item in enumerate(candidates)}
+        rich_state, rich_questions = self._build_request(
+            question, candidates, context, compact=False
+        )
         try:
             with self._lock:
                 prediction = self._agent.predict(
-                    {"body": json.dumps(state, ensure_ascii=False)},
-                    questions,
+                    {"body": json.dumps(rich_state, ensure_ascii=False)},
+                    rich_questions,
                     lang="ko",
                     max_len=1024,
                     head_max_len=512,
                 )
-            if prediction.get("usage", {}).get("truncated"):
+                if (prediction.get("usage") or {}).get("truncated"):
+                    compact_state, compact_questions = self._build_request(
+                        question, candidates, context, compact=True
+                    )
+                    if (compact_state, compact_questions) != (rich_state, rich_questions):
+                        prediction = self._agent.predict(
+                            {"body": json.dumps(compact_state, ensure_ascii=False)},
+                            compact_questions,
+                            lang="ko",
+                            max_len=1024,
+                            head_max_len=512,
+                        )
+            if (prediction.get("usage") or {}).get("truncated"):
                 raise ModelUnavailable("Laya input was truncated; shorten the request")
             answer = prediction["answers"]["pick"]
             probs = answer.get("probabilities")
