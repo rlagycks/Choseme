@@ -22,7 +22,12 @@ from gorumi.growth import (
     revoke_source,
     set_reward,
 )
-from gorumi.personalization import learned_tastes, preference_context, select_personalized
+from gorumi.personalization import (
+    explain_personalization,
+    learned_tastes,
+    preference_context,
+    select_personalized,
+)
 from gorumi.pii import mask_pii
 from gorumi.product_models import (
     ConversationFeedback,
@@ -420,10 +425,27 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                 if len(ranked) != len(candidates) or set(ranked) != {c["id"] for c in candidates}:
                     raise ValueError("invalid model choice")
                 selected = select_personalized(candidates, ranked, context)
-                answer = {"text": selected["name"], "reason": (
-                    "남겨 준 취향 답과 현재 상황을 함께 참고해 골랐어요."
-                    if context["has_preferences"] else "이 상황에서 해볼 만한 선택으로 골랐어요."
-                ), "backend": ranker.info().get("backend", "laya")}
+                exp = explain_personalization(selected, context)
+                temperament_labels = {
+                    "calm": "차분한 성격",
+                    "curious": "호기심 많은 성격",
+                    "practical": "실속 있는 성격",
+                }
+                if exp["matched_tags"] or exp["matched_name"]:
+                    matched = exp["matched_tags"][0] if exp["matched_tags"] else exp["matched_name"]
+                    reason = f"평소 '{matched}' 쪽 취향과 지금 상황을 함께 참고해 골랐어요."
+                elif exp["temperament_matched"] and exp["temperament"] in temperament_labels:
+                    reason = (
+                        f"{temperament_labels[exp['temperament']]}대로 "
+                        "이 상황에서 어울리는 답을 골라봤어요."
+                    )
+                else:
+                    reason = "이 상황에서 해볼 만한 선택으로 골랐어요."
+                answer = {
+                    "text": selected["name"],
+                    "reason": reason,
+                    "backend": ranker.info().get("backend", "laya"),
+                }
             except Exception as exc:
                 raise HTTPException(503, "답을 고르지 못했어요. 다시 시도해 주세요.") from exc
             # Never hold a DB transaction/account lock across Laya inference. Deletion or
