@@ -23,6 +23,7 @@ from gorumi.growth import (
     set_reward,
 )
 from gorumi.personalization import (
+    TEMPERAMENT_LABELS,
     explain_personalization,
     learned_tastes,
     preference_context,
@@ -426,17 +427,12 @@ def create_product_router(database, owner_dependency, ranker, settings, *, clock
                     raise ValueError("invalid model choice")
                 selected = select_personalized(candidates, ranked, context)
                 exp = explain_personalization(selected, context)
-                temperament_labels = {
-                    "calm": "차분한 성격",
-                    "curious": "호기심 많은 성격",
-                    "practical": "실속 있는 성격",
-                }
                 if exp["matched_tags"] or exp["matched_name"]:
                     matched = exp["matched_tags"][0] if exp["matched_tags"] else exp["matched_name"]
                     reason = f"평소 '{matched}' 쪽 취향과 지금 상황을 함께 참고해 골랐어요."
-                elif exp["temperament_matched"] and exp["temperament"] in temperament_labels:
+                elif exp["temperament_matched"] and exp["temperament"] in TEMPERAMENT_LABELS:
                     reason = (
-                        f"{temperament_labels[exp['temperament']]}대로 "
+                        f"{TEMPERAMENT_LABELS[exp['temperament']]}대로 "
                         "이 상황에서 어울리는 답을 골라봤어요."
                     )
                 else:

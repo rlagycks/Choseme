@@ -14,7 +14,12 @@ from copy import deepcopy
 from typing import Any, Protocol
 
 from .laya_client import ModelUnavailable
-from .personalization import explain_personalization, preference_score, temperament_bonus
+from .personalization import (
+    TEMPERAMENT_LABELS,
+    explain_personalization,
+    preference_score,
+    temperament_bonus,
+)
 
 
 class Ranker(Protocol):
@@ -78,43 +83,157 @@ _REJECTION = (
     r"(?:빼(?:고|줘|주세요)?|제외(?:하고)?|말고|싫(?:어|고|다|어요)?"
     r"|안\s*먹(?:을래|어|고|는다|을\s*거야)?|먹기\s*싫(?:어|어요)?)"
 )
+_SOUP_NAME_TOKENS = (
+    "국",
+    "탕",
+    "찌개",
+    "전골",
+    "샤부샤부",
+    "우동",
+    "라멘",
+    "짬뽕",
+    "울면",
+    "쌀국수",
+    "탄탄면",
+    "라면",
+    "수제비",
+    "물냉면",
+    "온소바",
+    "콩국수",
+    "김치말이밥",
+)
+_KOREAN_EXTRA_NAMES = frozenset(
+    {
+        "감자전",
+        "김치전",
+        "부추전",
+        "해물파전",
+        "녹두전",
+        "김치볶음밥",
+        "깍두기볶음밥",
+        "고등어구이",
+        "삼치구이",
+        "갈치구이",
+        "삼겹살구이",
+        "목살구이",
+        "떡갈비",
+        "불고기덮밥",
+        "제육덮밥",
+        "덮밥",
+        "찹쌀떡",
+        "인절미",
+        "약과",
+        "호떡",
+        "붕어빵",
+    }
+)
+_JAPANESE_EXTRA_NAMES = frozenset(
+    {
+        "규동",
+        "가츠동",
+        "오야코동",
+        "텐동",
+        "장어덮밥",
+        "돈가스",
+        "치킨가스",
+        "생선가스",
+        "새우튀김",
+        "오므라이스",
+        "샤부샤부",
+        "양갱",
+        "밤만주",
+    }
+)
+_WESTERN_EXTRA_NAMES = frozenset(
+    {
+        "토마토스파게티",
+        "크림파스타",
+        "시저샐러드",
+        "콥샐러드",
+        "카프레제",
+        "리코타치즈샐러드",
+        "그릴드치즈",
+        "파니니",
+        "BLT 샌드위치",
+        "클럽샌드위치",
+        "프렌치토스트",
+        "팬케이크",
+    }
+)
 _CATEGORY_EXCLUSIONS: tuple[tuple[str, Callable[[dict], bool]], ...] = (
     (
         r"면류|면|국수",
         lambda c: c.get("family") in {"korean_noodles", "japanese_noodles", "global_noodles"}
-        or "면" in c.get("tags", []),
+        or "면" in c.get("tags", [])
+        or c.get("name") == "라면",
     ),
     (
         r"국물|찌개|탕",
         lambda c: c.get("family") in {"clear_soup", "stew"}
-        or bool(set(c.get("tags", [])) & {"국물", "국", "찌개"}),
+        or bool(set(c.get("tags", [])) & {"국물", "국", "찌개"})
+        or (
+            c.get("name") not in {"야키우동", "붓카케우동"}
+            and any(tok in c.get("name", "") for tok in _SOUP_NAME_TOKENS)
+        ),
     ),
     (
         r"밥류|밥",
         lambda c: c.get("family") in {"rice_plate", "rice_bowl", "fried_rice", "porridge"}
-        or bool(set(c.get("tags", [])) & {"밥", "덮밥", "볶음밥", "죽"}),
+        or bool(set(c.get("tags", [])) & {"밥", "덮밥", "볶음밥", "죽"})
+        or c.get("name")
+        in {"김밥", "참치김밥", "충무김밥", "버섯리소토", "비리야니", "연어포케"},
     ),
     (
-        r"튀김|기름진(?:\s*(?:거|것|음식|메뉴))?",
-        lambda c: c.get("family") == "fried_pancake" or "튀김" in c.get("tags", []),
+        r"튀김|기름진",
+        lambda c: c.get("family") == "fried_pancake"
+        or "튀김" in c.get("tags", [])
+        or c.get("name") in {"텐동", "가츠동", "피시앤칩스"},
     ),
     (
         r"빵|베이커리|샌드위치",
         lambda c: c.get("family") in {"bakery", "sandwich"}
-        or bool(set(c.get("tags", [])) & {"빵", "샌드위치"}),
+        or bool(set(c.get("tags", [])) & {"빵", "샌드위치"})
+        or c.get("name") == "후무스와 피타빵",
     ),
     (
-        r"디저트|간식|달달한\s*(?:거|것)",
+        r"디저트|간식|달달한",
         lambda c: c.get("family") == "dessert"
         or bool(set(c.get("tags", [])) & {"디저트", "간식"}),
     ),
-    (r"한식", lambda c: "한식" in c.get("tags", [])),
-    (r"일식", lambda c: c.get("family") == "japanese_noodles" or "일식" in c.get("tags", [])),
-    (r"양식", lambda c: c.get("family") == "western_plate" or "양식" in c.get("tags", [])),
+    (
+        r"한식",
+        lambda c: (
+            c.get("family")
+            in {
+                "rice_plate",
+                "korean_noodles",
+                "clear_soup",
+                "stew",
+                "braised_steamed",
+                "porridge",
+                "street_meal",
+            }
+            and c.get("name") != "샤부샤부"
+        )
+        or "한식" in c.get("tags", [])
+        or c.get("name") in _KOREAN_EXTRA_NAMES,
+    ),
+    (
+        r"일식",
+        lambda c: c.get("family") == "japanese_noodles"
+        or "일식" in c.get("tags", [])
+        or c.get("name") in _JAPANESE_EXTRA_NAMES,
+    ),
+    (
+        r"양식",
+        lambda c: c.get("family") == "western_plate"
+        or "양식" in c.get("tags", [])
+        or c.get("name") in _WESTERN_EXTRA_NAMES,
+    ),
     (r"분식", lambda c: c.get("family") == "street_meal" or "분식" in c.get("tags", [])),
     (r"샐러드", lambda c: c.get("family") == "salad" or "샐러드" in c.get("tags", [])),
     (
-        r"운동|활동적인\s*(?:거|것)",
+        r"운동|활동적인",
         lambda c: c.get("family") == "movement"
         or bool(set(c.get("tags", [])) & {"몸움직이기", "활동"}),
     ),
@@ -367,20 +486,22 @@ class RecommendationEngine:
             "",
             remaining,
         )
-        for keywords, predicate in _CATEGORY_EXCLUSIONS:
-            pattern = (
-                r"(?<![\w가-힣])(?:"
-                + keywords
-                + r")(?:\s*(?:요리|음식|메뉴|활동|있는\s*(?:거|것)))?(?:은|는|을|를|도)?\s*"
-                + _REJECTION
-            )
-            if re.search(pattern, remaining):
-                matched_ids = [item["id"] for item in self.catalog if predicate(item)]
-                if matched_ids:
-                    state["excluded_ids"] = list(
-                        dict.fromkeys([*state["excluded_ids"], *matched_ids])
-                    )
-                remaining = re.sub(pattern, "", remaining)
+        if not any(c.get("domain") == "user" for c in state.get("user_candidates", [])):
+            for keywords, predicate in _CATEGORY_EXCLUSIONS:
+                pattern = (
+                    r"(?<![\w가-힣])(?:"
+                    + keywords
+                    + r")(?:\s*(?:있는\s*)?(?:요리|음식|메뉴|활동|것|거|건|걸))?"
+                    + r"(?:은|는|을|를|도)?\s*"
+                    + _REJECTION
+                )
+                if re.search(pattern, remaining):
+                    matched_ids = [item["id"] for item in self.catalog if predicate(item)]
+                    if matched_ids:
+                        state["excluded_ids"] = list(
+                            dict.fromkeys([*state["excluded_ids"], *matched_ids])
+                        )
+                    remaining = re.sub(pattern, "", remaining)
         remaining = re.sub(r"(?:그건|그거|밖|집)\s*(?:빼(?:고|줘)?|제외|말고)", "", remaining)
         if re.search(r"빼|제외|말고|알레르기|못\s*먹|안\s*먹|싫", remaining):
             state["constraints"]["unverified_exclusion"] = message
@@ -688,11 +809,17 @@ class RecommendationEngine:
             if picked is not None and preferences
             else None
         )
-        temperament_reasons = {
-            "calm": "차분한 성격의 고르미가 편안한 선택으로 골라봤어요.",
-            "curious": "호기심 많은 성격의 고르미가 색다른 선택으로 골라봤어요.",
-            "practical": "실속 있는 성격의 고르미가 부담 적은 선택으로 골라봤어요.",
+        temperament_phrases = {
+            "calm": "편안한 선택으로 골라봤어요.",
+            "curious": "색다른 선택으로 골라봤어요.",
+            "practical": "부담 적은 선택으로 골라봤어요.",
         }
+        temp_key = exp["temperament"] if exp else None
+        temp_msg = (
+            f"{TEMPERAMENT_LABELS[temp_key]}의 고르미가 {temperament_phrases[temp_key]}"
+            if temp_key in TEMPERAMENT_LABELS and temp_key in temperament_phrases
+            else None
+        )
 
         if facts:
             base = "말씀한 조건에 맞춰 " + ", ".join(facts) + "에서 골랐"
@@ -703,10 +830,8 @@ class RecommendationEngine:
                         + f"고, 평소 좋아하신 '{exp['matched_tags'][0]}' 취향도 함께 반영했어요."
                     )
                 return base + "고, 평소 자주 고르신 취향도 함께 반영했어요."
-            if exp and exp["temperament_matched"] and not supplied:
-                temp_msg = temperament_reasons.get(exp["temperament"])
-                if temp_msg:
-                    return base + "어요. " + temp_msg
+            if exp and exp["temperament_matched"] and not supplied and temp_msg:
+                return base + "어요. " + temp_msg
             return base + "어요."
 
         if exp and (exp["matched_tags"] or exp["matched_name"]):
@@ -718,10 +843,8 @@ class RecommendationEngine:
                 )
             return prefix + "평소 자주 고르신 취향을 함께 반영해 골랐어요."
 
-        if exp and exp["temperament_matched"] and not supplied:
-            temp_msg = temperament_reasons.get(exp["temperament"])
-            if temp_msg:
-                return temp_msg
+        if exp and exp["temperament_matched"] and not supplied and temp_msg:
+            return temp_msg
 
         if supplied:
             return "알려주신 후보 안에서 골랐어요."

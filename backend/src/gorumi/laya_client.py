@@ -136,7 +136,7 @@ class LayaRanker:
                     max_len=1024,
                     head_max_len=512,
                 )
-                if prediction.get("usage", {}).get("truncated"):
+                if (prediction.get("usage") or {}).get("truncated"):
                     compact_state, compact_questions = self._build_request(
                         question, candidates, context, compact=True
                     )
@@ -148,7 +148,7 @@ class LayaRanker:
                             max_len=1024,
                             head_max_len=512,
                         )
-            if prediction.get("usage", {}).get("truncated"):
+            if (prediction.get("usage") or {}).get("truncated"):
                 raise ModelUnavailable("Laya input was truncated; shorten the request")
             answer = prediction["answers"]["pick"]
             probs = answer.get("probabilities")

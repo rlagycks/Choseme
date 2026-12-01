@@ -21,6 +21,12 @@ _INITIAL = json.loads(files("gorumi").joinpath("data/questions.json").read_text(
 
 _SYNONYM_GROUPS: tuple[set[str], ...] = ({"따뜻한", "따뜻함"}, {"차분한", "차분함"})
 
+TEMPERAMENT_LABELS: dict[str, str] = {
+    "calm": "차분한 성격",
+    "curious": "호기심 많은 성격",
+    "practical": "실속 있는 성격",
+}
+
 _TAG_TO_CATALOG_TAGS: dict[str, set[str]] = {
     "따뜻한": {"따뜻함", "국물", "국", "찌개", "죽"},
     "차분한": {"차분함", "휴식", "읽기", "감상"},
@@ -28,7 +34,7 @@ _TAG_TO_CATALOG_TAGS: dict[str, set[str]] = {
     "간단한": {"간편식", "한그릇"},
     "저렴한": {"실속"},
     "실내": {"집"},
-    "산책": {"야외", "자연", "외출"},
+    "산책": {"야외", "자연"},
     "운동": {"몸움직이기", "활동"},
     "창작": {"만들기", "공예", "미술", "쓰기", "요리"},
     "새로운": {"호기심", "다른식문화", "배우기", "문화", "관찰"},
@@ -43,28 +49,35 @@ _TAG_TO_ATTRS: dict[str, Callable[[dict], bool]] = {
 }
 
 
+def _expand_tag(tag: str) -> set[str]:
+    expanded = {tag}
+    for group in _SYNONYM_GROUPS:
+        if tag in group:
+            expanded.update(group)
+    return expanded
+
+
 def _expand_corrected_keys(corrected_keys: set[str]) -> set[str]:
     expanded = set(corrected_keys)
     for key in corrected_keys:
         if not key.startswith("tag:"):
             continue
-        tag = key[4:]
-        for group in _SYNONYM_GROUPS:
-            if tag in group:
-                expanded.update(f"tag:{synonym}" for synonym in group)
+        expanded.update(f"tag:{synonym}" for synonym in _expand_tag(key[4:]))
     return expanded
 
 
 def _tag_matches_candidate(tag: str, candidate: dict) -> bool:
-    cand_tags = candidate.get("tags") or []
-    if tag in cand_tags:
-        return True
-    mapped_tags = _TAG_TO_CATALOG_TAGS.get(tag)
-    if mapped_tags and (set(cand_tags) & mapped_tags):
-        return True
-    attr_fn = _TAG_TO_ATTRS.get(tag)
-    if attr_fn is not None:
-        return bool(attr_fn(candidate.get("attributes") or {}))
+    cand_tags = set(candidate.get("tags") or [])
+    attrs = candidate.get("attributes") or {}
+    for variant in _expand_tag(tag):
+        if variant in cand_tags:
+            return True
+        mapped_tags = _TAG_TO_CATALOG_TAGS.get(variant)
+        if mapped_tags and (cand_tags & mapped_tags):
+            return True
+        attr_fn = _TAG_TO_ATTRS.get(variant)
+        if attr_fn is not None and attr_fn(attrs):
+            return True
     return False
 
 

@@ -20,6 +20,7 @@ from gorumi.personalization import (
     learned_tastes,
     preference_context,
     preference_score,
+    select_personalized,
     temperament_bonus,
 )
 from gorumi.product_models import ConversationFeedback, DailyQuestion, Pet, PreferenceCorrection
@@ -573,3 +574,117 @@ def test_explain_personalization_and_open_daily_grounded_reasons(app_env):
     assert open2["pet_answer"]["text"] == "따뜻한 국밥"
     assert "따뜻한" in open2["pet_answer"]["reason"]
     assert "취향" in open2["pet_answer"]["reason"]
+
+
+def test_exhaustive_category_exclusions_and_custom_candidate_fail_closed():
+    engine = RecommendationEngine(CATALOG, TieRanker())
+    by_name = {item["name"]: item for item in CATALOG}
+
+    # 1. 한식 빼고 저녁 추천
+    res_korean = engine.recommend(message="한식 빼고 저녁 추천", state={})
+    assert res_korean["status"] == "succeeded"
+    excluded_korean = set(res_korean["state"]["excluded_ids"])
+    for name in ("갈비찜", "김치찌개", "설렁탕", "떡볶이", "불고기덮밥", "삼겹살구이"):
+        assert by_name[name]["id"] in excluded_korean
+    assert res_korean["recommendation"]["id"] not in excluded_korean
+
+    # 2. 일식 제외하고 저녁 추천
+    res_japanese = engine.recommend(message="일식 제외하고 저녁 추천", state={})
+    assert res_japanese["status"] == "succeeded"
+    excluded_japanese = set(res_japanese["state"]["excluded_ids"])
+    for name in (
+        "규동",
+        "가츠동",
+        "오야코동",
+        "텐동",
+        "돈가스",
+        "우동",
+        "돈코츠라멘",
+        "쇼유라멘",
+        "미소라멘",
+    ):
+        assert by_name[name]["id"] in excluded_japanese
+    assert res_japanese["recommendation"]["id"] not in excluded_japanese
+
+    # 3. 면 / 국물 있는 건 / 밥 / 양식 / 달달한 건 / 기름진 걸
+    category_cases = [
+        ("면 빼고 저녁 추천", ("라면",)),
+        ("국물 있는 건 빼고 저녁 추천", ("어묵탕", "떡국", "닭볶음탕", "우동")),
+        ("밥 빼고 점심 추천", ("김밥",)),
+        ("양식 말고 저녁 추천", ("토마토스파게티", "크림파스타")),
+        ("달달한 건 말고 간식 추천", ("바닐라아이스크림", "크루아상", "호떡")),
+        ("기름진 걸 빼줘 저녁 추천", ("텐동", "가츠동", "피시앤칩스")),
+    ]
+    for prompt, expected_excluded_names in category_cases:
+        res = engine.recommend(message=prompt, state={})
+        assert res["status"] == "succeeded", f"Failed on {prompt}: {res}"
+        excluded_ids = set(res["state"]["excluded_ids"])
+        for name in expected_excluded_names:
+            assert by_name[name]["id"] in excluded_ids, f"{name} not excluded for {prompt}"
+        assert res["recommendation"]["id"] not in excluded_ids
+
+    # 4. Unverified custom "user" candidates fail closed on category exclusion.
+    res_user_inline = engine.recommend(
+        message="면 빼고 골라줘",
+        candidates=["커스텀A", "커스텀B"],
+        state={},
+    )
+    assert res_user_inline["status"] == "needs_clarification"
+    assert res_user_inline["state"]["constraints"].get("unverified_exclusion")
+
+    first_user = engine.recommend(
+        message="추천해 줘",
+        candidates=["커스텀A", "커스텀B"],
+        state={},
+    )
+    assert first_user["status"] == "succeeded"
+    followup_user = engine.recommend(message="면 빼고", state=first_user["state"])
+    assert followup_user["status"] == "needs_clarification"
+    assert followup_user["state"]["constraints"].get("unverified_exclusion")
+
+
+def test_reverse_synonym_matching_and_narrow_walk_preference():
+    # Catalog-learned "따뜻함" and "차분함" match daily options tagged "따뜻한" and "차분한".
+    warm_options = [
+        {"id": "opt1", "name": "시원한 냉면", "tags": ["시원함"]},
+        {"id": "opt2", "name": "따뜻한 차 마시기", "tags": ["따뜻한"]},
+    ]
+    warm_ctx = {"preferred_tags": {"따뜻함": 3}, "preferred_names": {}}
+    picked_warm = select_personalized(warm_options, ["opt1", "opt2"], warm_ctx)
+    assert picked_warm["id"] == "opt2"
+    exp_warm = explain_personalization(warm_options[1], warm_ctx)
+    assert exp_warm["matched_tags"] == ["따뜻함"]
+
+    calm_options = [
+        {"id": "opt1", "name": "신나는 댄스", "tags": ["활동"]},
+        {"id": "opt2", "name": "차분한 산책", "tags": ["차분한"]},
+    ]
+    calm_ctx = {"preferred_tags": {"차분함": 3}, "preferred_names": {}}
+    picked_calm = select_personalized(calm_options, ["opt1", "opt2"], calm_ctx)
+    assert picked_calm["id"] == "opt2"
+    exp_calm = explain_personalization(calm_options[1], calm_ctx)
+    assert exp_calm["matched_tags"] == ["차분함"]
+
+    # "산책" preference does NOT match indoor "외출" items.
+    by_name = {item["name"]: item for item in CATALOG}
+    walk_ctx = {"preferred_tags": {"산책": 4}, "preferred_names": {}}
+    for indoor_outing in ("실내 클라이밍 체험하기", "카페에서 차 마시며 쉬기"):
+        item = by_name[indoor_outing]
+        assert preference_score(item, walk_ctx) == 0
+        assert explain_personalization(item, walk_ctx)["matched_tags"] == []
+    assert preference_score(by_name["동네 공원 산책"], walk_ctx) == 4
+
+
+def test_laya_ranker_handles_none_usage():
+    ranker = LayaRanker("convaiinnovations/laya-multilingual", "e" * 40)
+    ranker._agent = Mock()
+    ranker._agent.predict.return_value = {
+        "usage": None,
+        "answers": {"pick": {"choice": "B", "probabilities": {"A": 0.2, "B": 0.8}}},
+    }
+    candidates = [
+        {"id": "a", "name": "김밥", "domain": "food", "tags": ["분식"], "attributes": {}},
+        {"id": "b", "name": "우동", "domain": "food", "tags": ["면"], "attributes": {}},
+    ]
+    ranked = ranker.rank("점심 추천", candidates, {"constraints": {}})
+    assert ranked == ["b", "a"]
