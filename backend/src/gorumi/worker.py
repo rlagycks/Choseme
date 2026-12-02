@@ -28,9 +28,13 @@ class RecommendationWorker:
         self.recommender = recommender
         self.interval = interval
         self.stop_event = threading.Event()
+        self._wake_event = threading.Event()
         self.thread = threading.Thread(target=self.run, name="gorumi-recommendations", daemon=True)
         self.load_failed = False
         self._unconfirmed_claim_id: str | None = None
+
+    def wake(self) -> None:
+        self._wake_event.set()
 
     def start(self):
         with self.database.session.begin() as session:
@@ -43,6 +47,7 @@ class RecommendationWorker:
 
     def stop(self):
         self.stop_event.set()
+        self._wake_event.set()
         self.thread.join(timeout=5)
 
     def run(self):
@@ -54,6 +59,7 @@ class RecommendationWorker:
             logger.error("Model initialization failed (%s)", type(exc).__name__)
             return
         while not self.stop_event.is_set():
+            self._wake_event.clear()
             try:
                 claimed = self.claim()
                 if claimed:
@@ -61,7 +67,8 @@ class RecommendationWorker:
                     continue
             except Exception as exc:
                 logger.error("Worker iteration failed (%s)", type(exc).__name__)
-            self.stop_event.wait(self.interval)
+            if not self.stop_event.is_set():
+                self._wake_event.wait(self.interval)
 
     def claim(self) -> tuple[str, dict, dict] | None:
         if self._unconfirmed_claim_id is not None:

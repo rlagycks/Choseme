@@ -84,7 +84,10 @@ _REJECTION = (
     r"|안\s*먹(?:을래|어|고|는다|을\s*거야)?|먹기\s*싫(?:어|어요)?)"
 )
 _SOUP_NAME_TOKENS = (
-    "국",
+    "잔치국수",
+    "칼국수",
+    "콩국수",
+    "쌀국수",
     "탕",
     "찌개",
     "전골",
@@ -93,13 +96,11 @@ _SOUP_NAME_TOKENS = (
     "라멘",
     "짬뽕",
     "울면",
-    "쌀국수",
     "탄탄면",
     "라면",
     "수제비",
     "물냉면",
     "온소바",
-    "콩국수",
     "김치말이밥",
 )
 _KOREAN_EXTRA_NAMES = frozenset(
@@ -163,89 +164,143 @@ _WESTERN_EXTRA_NAMES = frozenset(
 _CATEGORY_EXCLUSIONS: tuple[tuple[str, Callable[[dict], bool]], ...] = (
     (
         r"면류|면|국수",
-        lambda c: c.get("family") in {"korean_noodles", "japanese_noodles", "global_noodles"}
-        or "면" in c.get("tags", [])
-        or c.get("name") == "라면",
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") in {"korean_noodles", "japanese_noodles", "global_noodles"}
+            or "면" in c.get("tags", [])
+            or c.get("name") == "라면"
+        ),
     ),
     (
         r"국물|찌개|탕",
-        lambda c: c.get("family") in {"clear_soup", "stew"}
-        or bool(set(c.get("tags", [])) & {"국물", "국", "찌개"})
-        or (
-            c.get("name") not in {"야키우동", "붓카케우동"}
-            and any(tok in c.get("name", "") for tok in _SOUP_NAME_TOKENS)
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") in {"clear_soup", "stew"}
+            or bool(set(c.get("tags", [])) & {"국물", "국", "찌개"})
+            or (
+                c.get("name") not in {"야키우동", "붓카케우동"}
+                and (
+                    c.get("name", "").endswith("국")
+                    or any(tok in c.get("name", "") for tok in _SOUP_NAME_TOKENS)
+                )
+            )
         ),
     ),
     (
         r"밥류|밥",
-        lambda c: c.get("family") in {"rice_plate", "rice_bowl", "fried_rice", "porridge"}
-        or bool(set(c.get("tags", [])) & {"밥", "덮밥", "볶음밥", "죽"})
-        or c.get("name")
-        in {"김밥", "참치김밥", "충무김밥", "버섯리소토", "비리야니", "연어포케"},
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") in {"rice_plate", "rice_bowl", "fried_rice", "porridge"}
+            or bool(set(c.get("tags", [])) & {"밥", "덮밥", "볶음밥", "죽"})
+            or c.get("name")
+            in {"김밥", "참치김밥", "충무김밥", "버섯리소토", "비리야니", "연어포케"}
+        ),
     ),
     (
         r"튀김|기름진",
-        lambda c: c.get("family") == "fried_pancake"
-        or "튀김" in c.get("tags", [])
-        or c.get("name") in {"텐동", "가츠동", "피시앤칩스"},
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") == "fried_pancake"
+            or "튀김" in c.get("tags", [])
+            or c.get("name") in {"텐동", "가츠동", "피시앤칩스"}
+        ),
     ),
     (
         r"빵|베이커리|샌드위치",
-        lambda c: c.get("family") in {"bakery", "sandwich"}
-        or bool(set(c.get("tags", [])) & {"빵", "샌드위치"})
-        or c.get("name") == "후무스와 피타빵",
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") in {"bakery", "sandwich"}
+            or bool(set(c.get("tags", [])) & {"빵", "샌드위치"})
+            or c.get("name") == "후무스와 피타빵"
+        ),
     ),
     (
         r"디저트|간식|달달한",
-        lambda c: c.get("family") == "dessert"
-        or bool(set(c.get("tags", [])) & {"디저트", "간식"}),
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") == "dessert"
+            or bool(set(c.get("tags", [])) & {"디저트", "간식"})
+        ),
     ),
     (
         r"한식",
-        lambda c: (
-            c.get("family")
-            in {
-                "rice_plate",
-                "korean_noodles",
-                "clear_soup",
-                "stew",
-                "braised_steamed",
-                "porridge",
-                "street_meal",
-            }
-            and c.get("name") != "샤부샤부"
-        )
-        or "한식" in c.get("tags", [])
-        or c.get("name") in _KOREAN_EXTRA_NAMES,
+        lambda c: c.get("domain") == "food"
+        and (
+            (
+                c.get("family")
+                in {
+                    "rice_plate",
+                    "korean_noodles",
+                    "clear_soup",
+                    "stew",
+                    "braised_steamed",
+                    "porridge",
+                    "street_meal",
+                }
+                and c.get("name") != "샤부샤부"
+            )
+            or "한식" in c.get("tags", [])
+            or c.get("name") in _KOREAN_EXTRA_NAMES
+        ),
     ),
     (
         r"일식",
-        lambda c: c.get("family") == "japanese_noodles"
-        or "일식" in c.get("tags", [])
-        or c.get("name") in _JAPANESE_EXTRA_NAMES,
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") == "japanese_noodles"
+            or "일식" in c.get("tags", [])
+            or c.get("name") in _JAPANESE_EXTRA_NAMES
+        ),
     ),
     (
         r"양식",
-        lambda c: c.get("family") == "western_plate"
-        or "양식" in c.get("tags", [])
-        or c.get("name") in _WESTERN_EXTRA_NAMES,
+        lambda c: c.get("domain") == "food"
+        and (
+            c.get("family") == "western_plate"
+            or "양식" in c.get("tags", [])
+            or c.get("name") in _WESTERN_EXTRA_NAMES
+        ),
     ),
-    (r"분식", lambda c: c.get("family") == "street_meal" or "분식" in c.get("tags", [])),
-    (r"샐러드", lambda c: c.get("family") == "salad" or "샐러드" in c.get("tags", [])),
+    (
+        r"분식",
+        lambda c: c.get("domain") == "food"
+        and (c.get("family") == "street_meal" or "분식" in c.get("tags", [])),
+    ),
+    (
+        r"샐러드",
+        lambda c: c.get("domain") == "food"
+        and (c.get("family") == "salad" or "샐러드" in c.get("tags", [])),
+    ),
     (
         r"운동|활동적인",
-        lambda c: c.get("family") == "movement"
-        or bool(set(c.get("tags", [])) & {"몸움직이기", "활동"}),
+        lambda c: c.get("domain") == "leisure"
+        and (
+            c.get("family") == "movement"
+            or bool(set(c.get("tags", [])) & {"몸움직이기", "활동"})
+        ),
     ),
     (
         r"독서|책",
-        lambda c: c.get("family") == "reading_writing" or "읽기" in c.get("tags", []),
+        lambda c: c.get("domain") == "leisure"
+        and (
+            c.get("family") == "reading_writing"
+            or "읽기" in c.get("tags", [])
+            or bool(re.search(r"(?<![가-힣])책(?![가-힣])", c.get("name", "")))
+        ),
     ),
-    (r"영상|영화", lambda c: "영상" in c.get("tags", [])),
-    (r"게임", lambda c: "게임" in c.get("tags", [])),
+    (
+        r"영상|영화",
+        lambda c: c.get("domain") == "leisure" and "영상" in c.get("tags", []),
+    ),
+    (
+        r"게임",
+        lambda c: c.get("domain") == "leisure"
+        and ("게임" in c.get("tags", []) or "게임" in c.get("name", "")),
+    ),
     (
         r"요리",
-        lambda c: c.get("family") == "cooking_hobby" or "요리" in c.get("tags", []),
+        lambda c: c.get("domain") == "leisure"
+        and (c.get("family") == "cooking_hobby" or "요리" in c.get("tags", [])),
     ),
 )
 
@@ -477,12 +532,12 @@ class RecommendationEngine:
         for alias, item in self.aliases.items():
             # Preserve whitespace-insensitive matching for catalog names, without consuming prose.
             pattern = r"(?<![\w가-힣])" + r"\s*".join(re.escape(ch) for ch in alias)
-            pattern += r"(?:은|는|을|를|도)?\s*" + _REJECTION
+            pattern += r"(?:은|는|이|가|을|를|도)?\s*" + _REJECTION
             if re.search(pattern, remaining):
                 state["excluded_ids"] = list(dict.fromkeys([*state["excluded_ids"], item["id"]]))
                 remaining = re.sub(pattern, "", remaining)
         remaining = re.sub(
-            r"매운\s*(?:음식|메뉴|것|거|건|걸)?(?:은|는|을|를)?\s*" + _REJECTION,
+            r"매운\s*(?:음식|메뉴|것|거|건|걸)?(?:은|는|이|가|을|를)?\s*" + _REJECTION,
             "",
             remaining,
         )
@@ -492,7 +547,7 @@ class RecommendationEngine:
                     r"(?<![\w가-힣])(?:"
                     + keywords
                     + r")(?:\s*(?:있는\s*)?(?:요리|음식|메뉴|활동|것|거|건|걸))?"
-                    + r"(?:은|는|을|를|도)?\s*"
+                    + r"(?:은|는|이|가|을|를|도)?\s*"
                     + _REJECTION
                 )
                 if re.search(pattern, remaining):

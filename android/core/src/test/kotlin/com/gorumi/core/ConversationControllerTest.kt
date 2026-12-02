@@ -58,8 +58,16 @@ class ConversationControllerTest {
         repository: FakeRepository = FakeRepository(),
         store: MemoryStore = MemoryStore(),
         maxPollAttempts: Int = 60,
+        draftDebounceMillis: Long = 300L,
     ): ConversationController {
-        val controller = ConversationController(repository, store, backgroundScope, 100, maxPollAttempts)
+        val controller = ConversationController(
+            repository,
+            store,
+            backgroundScope,
+            100,
+            maxPollAttempts,
+            draftDebounceMillis = draftDebounceMillis,
+        )
         controller.resume()
         runCurrent()
         return controller
@@ -315,7 +323,7 @@ class ConversationControllerTest {
     @Test fun `typing updates immediately and old disk writes cannot overwrite newer input`() = runTest {
         val store = MemoryStore()
         val repository = FakeRepository()
-        val controller = controller(repository, store)
+        val controller = controller(repository, store, draftDebounceMillis = 0L)
         store.saveDelayMillis = 100
         controller.updateDraft("가")
         assertEquals("가", controller.state.value.draft)
@@ -466,6 +474,7 @@ class ConversationControllerTest {
         controller.submit()
         runCurrent()
         controller.updateDraft("작성 중인 초안")
+        advanceTimeBy(300)
         runCurrent()
 
         controller.forgetConversation("conv-1")
@@ -662,6 +671,140 @@ class ConversationControllerTest {
         assertNull(store.snapshot.pending)
         assertNull(store.snapshot.lastRequest)
         assertEquals(listOf("conv-2"), store.snapshot.conversations.map { it.conversationId })
+    }
+
+    @Test fun `adaptive polling uses 200ms then 300ms then 500ms then 750ms backoff`() = runTest {
+        val repository = FakeRepository().apply {
+            status = JobStatus.QUEUED
+            lookupStatus = JobStatus.RUNNING
+        }
+        val store = MemoryStore()
+        val controller = ConversationController(repository, store, backgroundScope, pollIntervalMillis = 750L)
+        controller.resume()
+        runCurrent()
+
+        controller.updateDraft("저녁 추천")
+        advanceTimeBy(300)
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        assertEquals(0, repository.lookups.size)
+
+        // 1st poll at 200ms
+        advanceTimeBy(199)
+        runCurrent()
+        assertEquals(0, repository.lookups.size)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(1, repository.lookups.size)
+
+        // 2nd poll at +300ms (500ms total) finishes instead of waiting 1500ms
+        advanceTimeBy(299)
+        runCurrent()
+        assertEquals(1, repository.lookups.size)
+        repository.lookupStatus = JobStatus.SUCCEEDED
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(2, repository.lookups.size)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+        assertFalse(controller.state.value.isBusy)
+
+        // Verify full 200 -> 300 -> 500 -> 750 schedule across 4 polls
+        repository.lookups.clear()
+        repository.status = JobStatus.QUEUED
+        repository.lookupStatus = JobStatus.RUNNING
+        controller.another()
+        runCurrent()
+
+        advanceTimeBy(200); runCurrent(); assertEquals(1, repository.lookups.size)
+        advanceTimeBy(299); runCurrent(); assertEquals(1, repository.lookups.size)
+        advanceTimeBy(1); runCurrent(); assertEquals(2, repository.lookups.size)
+        advanceTimeBy(499); runCurrent(); assertEquals(2, repository.lookups.size)
+        advanceTimeBy(1); runCurrent(); assertEquals(3, repository.lookups.size)
+        advanceTimeBy(749); runCurrent(); assertEquals(3, repository.lookups.size)
+        repository.lookupStatus = JobStatus.SUCCEEDED
+        advanceTimeBy(1); runCurrent(); assertEquals(4, repository.lookups.size)
+        assertEquals(JobStatus.SUCCEEDED, controller.state.value.latestJob?.status)
+    }
+
+    @Test fun `rapid draft updates coalesce into one save after 300ms and pause flushes immediately`() = runTest {
+        val store = MemoryStore()
+        val controller = controller(store = store)
+        store.saved.clear()
+
+        controller.updateDraft("가")
+        advanceTimeBy(100)
+        runCurrent()
+        controller.updateDraft("가나")
+        advanceTimeBy(100)
+        runCurrent()
+        controller.updateDraft("가나다")
+        advanceTimeBy(299)
+        runCurrent()
+
+        assertTrue(store.saved.isEmpty())
+        assertEquals("가나다", controller.state.value.draft)
+
+        advanceTimeBy(1)
+        runCurrent()
+
+        assertEquals(1, store.saved.size)
+        assertEquals("가나다", store.saved.single().draft)
+
+        store.saved.clear()
+        controller.updateDraft("종료 전 초안")
+        runCurrent()
+        assertTrue(store.saved.isEmpty())
+
+        controller.pause()
+        runCurrent()
+
+        assertEquals(1, store.saved.size)
+        assertEquals("종료 전 초안", store.saved.single().draft)
+    }
+
+    @Test fun `pause flushes unpersisted draft even when scope is cancelled immediately after`() = runTest {
+        val store = MemoryStore()
+        val childJob = kotlinx.coroutines.SupervisorJob()
+        val childScope = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + childJob)
+        val controller = ConversationController(FakeRepository(), store, childScope, pollIntervalMillis = 100L)
+        controller.resume()
+        runCurrent()
+
+        store.saveDelayMillis = 50
+        controller.updateDraft("즉시 플러시")
+        runCurrent()
+        assertTrue(store.saved.isEmpty())
+
+        controller.pause()
+        childJob.cancel()
+        advanceTimeBy(50)
+        runCurrent()
+
+        assertEquals("즉시 플러시", store.snapshot.draft)
+    }
+
+    @Test fun `pause during suspended enqueue persist still flushes unpersisted draft`() = runTest {
+        val store = MemoryStore()
+        val repository = FakeRepository()
+        val controller = controller(repository, store)
+
+        controller.updateDraft("보내기 전 초안")
+        runCurrent()
+        assertEquals("", store.snapshot.draft)
+
+        store.saveDelayMillis = 100
+        controller.submit()
+        runCurrent()
+
+        controller.pause()
+        advanceTimeBy(200)
+        runCurrent()
+
+        assertEquals("보내기 전 초안", store.snapshot.draft)
+        assertNull(store.snapshot.pending)
+        assertEquals("보내기 전 초안", controller.state.value.draft)
+        assertTrue(repository.submissions.isEmpty())
     }
 
     companion object {

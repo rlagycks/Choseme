@@ -201,6 +201,9 @@ def create_app(
                 conversation.active_request_id = request_id
                 session.flush()
                 response = job_response(job)
+            worker = getattr(app.state, "worker", None)
+            if worker is not None:
+                worker.wake()
             return response
         except IntegrityError:
             # Another identical request may have committed while this transaction waited.

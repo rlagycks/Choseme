@@ -1,11 +1,28 @@
+import time
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
+from gorumi.config import Settings
 from gorumi.database import Base, Conversation, Database, RecommendationJob
+from gorumi.main import create_app
 from gorumi.worker import RecommendationWorker
+
+
+class ReadyRanker:
+    ready = True
+
+    def load(self) -> None:
+        pass
+
+    def info(self) -> dict:
+        return {"backend": "test-ready", "model_id": "test-only"}
+
+    def rank(self, question: str, candidates: list[dict], context: dict) -> list[str]:
+        return [c["id"] for c in candidates]
 
 
 class FixedRecommender:
@@ -190,3 +207,87 @@ def test_result_commit_ack_loss_does_not_repeat_inference(pending_job):
     with db.session() as session:
         assert session.get(RecommendationJob, rid).status == "succeeded"
         assert session.get(Conversation, cid).active_request_id is None
+
+
+def test_worker_wake_processes_queued_job_immediately(tmp_path):
+    db = Database(f"sqlite:///{tmp_path / 'wake.db'}")
+    Base.metadata.create_all(db.engine)
+    recommender = FixedRecommender()
+    worker = RecommendationWorker(db, ReadyRanker(), recommender, interval=5.0)
+    worker.start()
+    try:
+        # Let worker enter its long interval wait before queuing a job.
+        time.sleep(0.05)
+        cid, rid = str(uuid4()), str(uuid4())
+        with db.session.begin() as session:
+            session.add(Conversation(id=cid, owner_id="owner", state={}, active_request_id=rid))
+            session.flush()
+            session.add(
+                RecommendationJob(
+                    id=rid,
+                    owner_id="owner",
+                    conversation_id=cid,
+                    fingerprint="w" * 64,
+                    payload={"message": "저녁 추천"},
+                    status="queued",
+                )
+            )
+        start = time.monotonic()
+        worker.wake()
+        deadline = start + 2.0
+        status = None
+        while time.monotonic() < deadline:
+            with db.session() as session:
+                job = session.get(RecommendationJob, rid)
+                status = job.status if job else None
+            if status == "succeeded":
+                break
+            time.sleep(0.01)
+        elapsed = time.monotonic() - start
+        assert status == "succeeded"
+        assert elapsed < 0.5
+        assert recommender.calls == 1
+    finally:
+        stop_start = time.monotonic()
+        worker.stop()
+        assert time.monotonic() - stop_start < 0.5
+        db.engine.dispose()
+
+
+def test_submit_transaction_wakes_worker_immediately(tmp_path):
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'wake-api.db'}",
+        local_token="wake-test-only-development-key",
+        enable_dev_auth=True,
+        worker_interval=5.0,
+    )
+    database = Database(settings.database_url)
+    Base.metadata.create_all(database.engine)
+    app = create_app(settings=settings, database=database, ranker=ReadyRanker())
+    try:
+        with TestClient(app) as client:
+            dev = client.post(
+                "/v1/auth/development",
+                headers={"Authorization": f"Bearer {settings.local_token}"},
+                json={"profile": "wake-tester"},
+            ).json()
+            headers = {"Authorization": f"Bearer {dev['access_token']}"}
+            time.sleep(0.05)
+            start = time.monotonic()
+            created = client.post(
+                "/v1/conversations",
+                headers=headers,
+                json={"request_id": str(uuid4()), "message": "저녁 추천"},
+            )
+            assert created.status_code == 202
+            request_id = created.json()["request_id"]
+            status = created.json()["status"]
+            deadline = start + 2.0
+            while status not in {"succeeded", "failed"} and time.monotonic() < deadline:
+                time.sleep(0.01)
+                status = client.get(f"/v1/requests/{request_id}", headers=headers).json()["status"]
+            elapsed = time.monotonic() - start
+            assert status == "succeeded"
+            assert elapsed < 0.5
+    finally:
+        database.engine.dispose()
