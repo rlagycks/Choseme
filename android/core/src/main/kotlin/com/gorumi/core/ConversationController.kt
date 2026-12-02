@@ -289,8 +289,10 @@ class ConversationController(
     private suspend fun enqueue(request: PendingRequest, submittedRevision: Long? = null) {
         // A durable outbox precedes every POST, including requests with no conversation ID yet.
         val clearingDraft = submittedRevision != null && submittedRevision == draftRevision
-        val wasDirty = draftDirty
-        if (clearingDraft) cancelPendingDraftSave()
+        if (clearingDraft) {
+            draftSaveJob?.cancel()
+            draftSaveJob = null
+        }
         try {
             persist { it.copy(
                 pending = request,
@@ -299,10 +301,8 @@ class ConversationController(
             ) }
             if (submittedRevision != null) clearDraftIfUnchanged(submittedRevision)
         } catch (cancelled: CancellationException) {
-            if (clearingDraft && wasDirty && submittedRevision == draftRevision) draftDirty = true
             throw cancelled
         } catch (_: Exception) {
-            if (clearingDraft && wasDirty && submittedRevision == draftRevision) draftDirty = true
             showStorageError()
             return
         }
@@ -477,6 +477,7 @@ class ConversationController(
     private fun clearDraftIfUnchanged(revision: Long) {
         if (draftRevision == revision) {
             draftText = ""
+            draftDirty = false
             draftRevision += 1
         }
     }

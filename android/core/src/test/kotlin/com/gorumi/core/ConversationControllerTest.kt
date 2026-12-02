@@ -58,8 +58,16 @@ class ConversationControllerTest {
         repository: FakeRepository = FakeRepository(),
         store: MemoryStore = MemoryStore(),
         maxPollAttempts: Int = 60,
+        draftDebounceMillis: Long = 300L,
     ): ConversationController {
-        val controller = ConversationController(repository, store, backgroundScope, 100, maxPollAttempts)
+        val controller = ConversationController(
+            repository,
+            store,
+            backgroundScope,
+            100,
+            maxPollAttempts,
+            draftDebounceMillis = draftDebounceMillis,
+        )
         controller.resume()
         runCurrent()
         return controller
@@ -315,7 +323,7 @@ class ConversationControllerTest {
     @Test fun `typing updates immediately and old disk writes cannot overwrite newer input`() = runTest {
         val store = MemoryStore()
         val repository = FakeRepository()
-        val controller = controller(repository, store)
+        val controller = controller(repository, store, draftDebounceMillis = 0L)
         store.saveDelayMillis = 100
         controller.updateDraft("가")
         assertEquals("가", controller.state.value.draft)
@@ -774,6 +782,29 @@ class ConversationControllerTest {
         runCurrent()
 
         assertEquals("즉시 플러시", store.snapshot.draft)
+    }
+
+    @Test fun `pause during suspended enqueue persist still flushes unpersisted draft`() = runTest {
+        val store = MemoryStore()
+        val repository = FakeRepository()
+        val controller = controller(repository, store)
+
+        controller.updateDraft("보내기 전 초안")
+        runCurrent()
+        assertEquals("", store.snapshot.draft)
+
+        store.saveDelayMillis = 100
+        controller.submit()
+        runCurrent()
+
+        controller.pause()
+        advanceTimeBy(200)
+        runCurrent()
+
+        assertEquals("보내기 전 초안", store.snapshot.draft)
+        assertNull(store.snapshot.pending)
+        assertEquals("보내기 전 초안", controller.state.value.draft)
+        assertTrue(repository.submissions.isEmpty())
     }
 
     companion object {

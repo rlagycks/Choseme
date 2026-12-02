@@ -285,7 +285,7 @@ _CATEGORY_EXCLUSIONS: tuple[tuple[str, Callable[[dict], bool]], ...] = (
         and (
             c.get("family") == "reading_writing"
             or "읽기" in c.get("tags", [])
-            or "책" in c.get("name", "")
+            or bool(re.search(r"(?<![가-힣])책(?![가-힣])", c.get("name", "")))
         ),
     ),
     (

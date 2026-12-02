@@ -721,7 +721,17 @@ def test_cross_family_leisure_exclusions_and_subject_particles():
     assert res_book["status"] == "succeeded"
     excluded_book = set(res_book["state"]["excluded_ids"])
     assert by_name["도서관에서 책 고르기"]["id"] in excluded_book
+    assert by_name["읽은 책 감상문 쓰기"]["id"] in excluded_book
     assert by_name["단편소설 읽기"]["id"] in excluded_book
+    for non_book_name in (
+        "동네 공원 산책",
+        "강변 산책",
+        "동네 사진 산책",
+        "책상 한 구역 정리하기",
+        "책장 한 칸 정리하기",
+        "펠트 책갈피 만들기",
+    ):
+        assert by_name[non_book_name]["id"] not in excluded_book
     assert res_book["recommendation"]["id"] not in excluded_book
 
     res_noodle_ga = engine.recommend(message="면이 싫어 저녁 추천", state={})
