@@ -447,15 +447,24 @@ def temperament_bonus(candidate, context):
 def explain_personalization(candidate: dict, context: dict) -> dict:
     preferred_tags = context.get("preferred_tags", {})
     preferred_names = context.get("preferred_names", {})
-    matched_name = candidate["name"] if preferred_names.get(candidate["name"], 0) > 0 else None
-    matched_tags = [
-        tag
-        for tag, delta in sorted(
-            preferred_tags.items(),
-            key=lambda item: (-item[1], item[0]),
-        )
-        if delta > 0 and _tag_matches_candidate(tag, candidate)
-    ][:2]
+    net_positive = preference_score(candidate, context) > 0
+    matched_name = (
+        candidate["name"]
+        if net_positive and preferred_names.get(candidate["name"], 0) > 0
+        else None
+    )
+    matched_tags = (
+        [
+            tag
+            for tag, delta in sorted(
+                preferred_tags.items(),
+                key=lambda item: (-item[1], item[0]),
+            )
+            if delta > 0 and _tag_matches_candidate(tag, candidate)
+        ][:2]
+        if net_positive
+        else []
+    )
     return {
         "matched_name": matched_name,
         "matched_tags": matched_tags,

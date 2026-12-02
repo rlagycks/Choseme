@@ -688,3 +688,88 @@ def test_laya_ranker_handles_none_usage():
     ]
     ranked = ranker.rank("점심 추천", candidates, {"constraints": {}})
     assert ranked == ["b", "a"]
+
+
+def test_soup_domain_scoping_and_bibim_exempt():
+    engine = RecommendationEngine(CATALOG, TieRanker())
+    by_name = {item["name"]: item for item in CATALOG}
+
+    res = engine.recommend(message="국물 빼고 저녁 추천", state={})
+    assert res["status"] == "succeeded"
+    excluded = set(res["state"]["excluded_ids"])
+
+    for kept_name in ("비빔국수", "막국수", "외국어 표현 다섯 개 익히기"):
+        assert by_name[kept_name]["id"] not in excluded
+    for soup_name in ("소고기무국", "잔치국수", "칼국수", "콩국수", "쌀국수", "들깨칼국수", "우동"):
+        assert by_name[soup_name]["id"] in excluded
+    for exempt_name in ("야키우동", "붓카케우동"):
+        assert by_name[exempt_name]["id"] not in excluded
+
+
+def test_cross_family_leisure_exclusions_and_subject_particles():
+    engine = RecommendationEngine(CATALOG, TieRanker())
+    by_name = {item["name"]: item for item in CATALOG}
+
+    res_game = engine.recommend(message="게임 빼고", state={"domain": "leisure"})
+    assert res_game["status"] == "succeeded"
+    excluded_game = set(res_game["state"]["excluded_ids"])
+    for game_name in ("친구와 보드게임 하기", "다트 게임 하기", "스도쿠 풀기"):
+        assert by_name[game_name]["id"] in excluded_game
+    assert res_game["recommendation"]["id"] not in excluded_game
+
+    res_book = engine.recommend(message="책 말고", state={"domain": "leisure"})
+    assert res_book["status"] == "succeeded"
+    excluded_book = set(res_book["state"]["excluded_ids"])
+    assert by_name["도서관에서 책 고르기"]["id"] in excluded_book
+    assert by_name["단편소설 읽기"]["id"] in excluded_book
+    assert res_book["recommendation"]["id"] not in excluded_book
+
+    res_noodle_ga = engine.recommend(message="면이 싫어 저녁 추천", state={})
+    assert res_noodle_ga["status"] == "succeeded"
+    excluded_noodle = set(res_noodle_ga["state"]["excluded_ids"])
+    assert by_name["라면"]["id"] in excluded_noodle
+    assert by_name["비빔국수"]["id"] in excluded_noodle
+    assert res_noodle_ga["recommendation"]["id"] not in excluded_noodle
+
+    res_soup_ga = engine.recommend(message="국물이 싫어요", state={})
+    assert res_soup_ga["status"] == "succeeded"
+    excluded_soup = set(res_soup_ga["state"]["excluded_ids"])
+    assert by_name["김치찌개"]["id"] in excluded_soup
+    assert by_name["소고기무국"]["id"] in excluded_soup
+    assert res_soup_ga["recommendation"]["id"] not in excluded_soup
+
+
+def test_explain_personalization_net_score_guard():
+    candidate = {
+        "id": "x",
+        "name": "비빔밥",
+        "tags": ["따뜻함", "한식"],
+        "attributes": {},
+    }
+    # +1 name (*2 = +2) and +1 tag (+1) outweighed by -4 tag => net score -1 <= 0.
+    context_negative = {
+        "preferred_tags": {"따뜻한": 1, "한식": -4},
+        "preferred_names": {"비빔밥": 1},
+        "temperament": "calm",
+    }
+    assert preference_score(candidate, context_negative) <= 0
+    assert explain_personalization(candidate, context_negative) == {
+        "matched_name": None,
+        "matched_tags": [],
+        "temperament": "calm",
+        "temperament_matched": True,
+    }
+
+    # +1 tag (+1) cancelled by -1 tag => net score 0.
+    context_zero = {
+        "preferred_tags": {"따뜻한": 1, "한식": -1},
+        "preferred_names": {},
+        "temperament": None,
+    }
+    assert preference_score(candidate, context_zero) == 0
+    assert explain_personalization(candidate, context_zero) == {
+        "matched_name": None,
+        "matched_tags": [],
+        "temperament": None,
+        "temperament_matched": False,
+    }

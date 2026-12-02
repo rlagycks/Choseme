@@ -4,7 +4,9 @@ import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -22,12 +25,16 @@ class ConversationController(
     private val scope: CoroutineScope,
     private val pollIntervalMillis: Long = 750,
     private val maxPollAttempts: Int = 60,
+    private val pollBackoffMillis: List<Long> = listOf(200L, 300L, 500L, pollIntervalMillis),
+    private val draftDebounceMillis: Long = 300L,
 ) {
     private val mutableState = MutableStateFlow(ConversationUiState())
     val state: StateFlow<ConversationUiState> = mutableState.asStateFlow()
     private var snapshot = SessionSnapshot()
     private var draftText = ""
     private var draftRevision = 0L
+    private var draftSaveJob: Job? = null
+    private var draftDirty = false
     private val persistence = Mutex()
     private var initialized = false
     private var visible = false
@@ -62,19 +69,30 @@ class ConversationController(
         if (!initialized) return
         draftText = value
         draftRevision += 1
+        draftDirty = true
         // An unresolved outbox still needs its retry action even while a new draft is typed.
         val retainedError = state.value.error.takeIf { snapshot.pending != null }
         mutableState.value = mutableState.value.copy(draft = value, error = retainedError)
-        scope.launch {
+        draftSaveJob?.cancel()
+        draftSaveJob = scope.launch {
+            val currentJob = coroutineContext[Job]
             try {
-                // Read the newest text only once this writer owns the persistence lock.
-                persist { it.copy(draft = draftText) }
-                // A network failure may have arrived while the disk write was suspended.
-                render()
+                if (draftDebounceMillis > 0) delay(draftDebounceMillis)
+                withContext(NonCancellable) {
+                    if (!draftDirty) return@withContext
+                    draftDirty = false
+                    // Read the newest text only once this writer owns the persistence lock.
+                    persist { it.copy(draft = draftText) }
+                    // A network failure may have arrived while the disk write was suspended.
+                    render()
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
+                draftDirty = true
                 showStorageError()
+            } finally {
+                if (draftSaveJob === currentJob) draftSaveJob = null
             }
         }
     }
@@ -157,6 +175,7 @@ class ConversationController(
             return
         }
         val revision = draftRevision
+        cancelPendingDraftSave()
         launchOperation {
             persist { it.copy(currentConversationId = null, draft = "", lastRequest = null) }
             clearDraftIfUnchanged(revision)
@@ -171,6 +190,7 @@ class ConversationController(
             return
         }
         val revision = draftRevision
+        cancelPendingDraftSave()
         launchOperation {
             persist { it.copy(currentConversationId = id, draft = "", lastRequest = null) }
             clearDraftIfUnchanged(revision)
@@ -202,6 +222,7 @@ class ConversationController(
             render(isBusy = false)
         }
         val revision = draftRevision
+        if (wasCurrent) cancelPendingDraftSave()
         try {
             persist { current ->
                 val isCurrent = current.currentConversationId == id
@@ -237,6 +258,7 @@ class ConversationController(
         operation?.cancel()
         operation = null
         render(isBusy = false)
+        flushDraftIfDirty()
     }
 
     private fun recoverIfNeeded() {
@@ -266,6 +288,9 @@ class ConversationController(
 
     private suspend fun enqueue(request: PendingRequest, submittedRevision: Long? = null) {
         // A durable outbox precedes every POST, including requests with no conversation ID yet.
+        val clearingDraft = submittedRevision != null && submittedRevision == draftRevision
+        val wasDirty = draftDirty
+        if (clearingDraft) cancelPendingDraftSave()
         try {
             persist { it.copy(
                 pending = request,
@@ -274,8 +299,10 @@ class ConversationController(
             ) }
             if (submittedRevision != null) clearDraftIfUnchanged(submittedRevision)
         } catch (cancelled: CancellationException) {
+            if (clearingDraft && wasDirty && submittedRevision == draftRevision) draftDirty = true
             throw cancelled
         } catch (_: Exception) {
+            if (clearingDraft && wasDirty && submittedRevision == draftRevision) draftDirty = true
             showStorageError()
             return
         }
@@ -296,12 +323,15 @@ class ConversationController(
         pollUntilDone(job, request)
     }
 
+    private fun pollDelayMillis(attemptIndex: Int): Long =
+        pollBackoffMillis.getOrElse(attemptIndex) { pollIntervalMillis }.coerceAtMost(pollIntervalMillis)
+
     private suspend fun pollUntilDone(initial: RecommendationJob, request: PendingRequest) {
         var job = initial
         var attempts = 0
         while (job.status.isPending && visible && attempts < maxPollAttempts) {
+            delay(pollDelayMillis(attempts))
             attempts += 1
-            delay(pollIntervalMillis)
             job = repository.getRequest(request.payload.requestId)
             accept(job, request)
         }
@@ -416,6 +446,32 @@ class ConversationController(
 
     private fun showStorageError() {
         render(error = UserFacingError("대화를 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.", code = "storage"))
+    }
+
+    private fun cancelPendingDraftSave() {
+        draftDirty = false
+        draftSaveJob?.cancel()
+        draftSaveJob = null
+    }
+
+    private fun flushDraftIfDirty() {
+        if (!draftDirty) return
+        draftSaveJob?.cancel()
+        draftSaveJob = null
+        draftDirty = false
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) {
+                try {
+                    persist { it.copy(draft = draftText) }
+                    render()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    draftDirty = true
+                    showStorageError()
+                }
+            }
+        }
     }
 
     private fun clearDraftIfUnchanged(revision: Long) {
