@@ -2,6 +2,7 @@ package com.gorumi.app
 
 import android.app.Application
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import com.gorumi.core.*
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -268,7 +270,7 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
                 if (isUserCancelledOAuth(error)) {
                     mutableProduct.value = mutableProduct.value.copy(notice = "인증 확인이 취소됐어요.")
                 } else {
-                    showError(error)
+                    showError(error, oauthAction = event.action)
                 }
             }
         } finally {
@@ -570,16 +572,12 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         pendingDraftWrites.clear()
     }
     private fun api() = requireNotNull(repository)
-    private fun showError(error: Exception) {
-        if (error is ApiException && error.statusCode == 401 && session != null) { expireSession(); return }
-        val message = when ((error as? ApiException)?.statusCode) {
-            401 -> "로그인을 확인하지 못했어요. 다시 로그인해 주세요."
-            404 -> "이 기록을 찾을 수 없어요. 목록을 새로 불러와 주세요."
-            409 -> "이미 처리됐거나 지금 변경할 수 없어요. 새로고침 후 상태를 확인해 주세요."
-            422, 400 -> "입력 내용과 편집 가능 날짜를 확인해 주세요."
-            503 -> "서버나 로그인 연결이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요."
-            else -> "처리 결과를 확인하지 못했어요. 입력은 유지되니 다시 시도해 주세요."
+    private fun showError(error: Exception, oauthAction: String? = null) {
+        if (error is ApiException && error.statusCode == 401 && session != null && oauthAction == null) {
+            expireSession()
+            return
         }
+        val message = mapProductErrorMessage(error, oauthAction)
         mutableProduct.value = mutableProduct.value.copy(error = message, route = if (mutableProduct.value.route == ProductRoute.STARTING) ProductRoute.LOGIN else mutableProduct.value.route)
     }
     private fun expireSession() {
@@ -619,4 +617,28 @@ class GorumiViewModel(application: Application, private val savedState: SavedSta
         repository = settings?.let { RetrofitProductRepository.create(it.baseUrl) }
         mutableProduct.value = ProductUiState(route = ProductRoute.LOGIN, googleEnabled = mutableProduct.value.googleEnabled, kakaoEnabled = mutableProduct.value.kakaoEnabled, developmentEnabled = mutableProduct.value.developmentEnabled)
     }
+}
+
+internal fun mapProductErrorMessage(error: Exception, oauthAction: String? = null): String = when (error) {
+    is NoCredentialException -> "이 기기에 사용할 수 있는 Google 계정이 없어요. 기기 설정에서 Google 계정을 먼저 추가해 주세요."
+    is IOException -> "서버에 연결하지 못했어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+    is ApiException -> when (error.statusCode) {
+        401 -> if (oauthAction == "unlink" || oauthAction == "delete") {
+            "본인 확인에 실패했어요. 현재 계정에 연결된 수단으로 다시 인증해 주세요."
+        } else {
+            "로그인을 확인하지 못했어요. 다시 로그인해 주세요."
+        }
+        404 -> "이 기록을 찾을 수 없어요. 목록을 새로 불러와 주세요."
+        409 -> when (oauthAction) {
+            "link" -> "이미 다른 계정에 연결된 로그인 수단이거나 같은 수단이 이미 연결되어 있어요."
+            "unlink" -> "로그인 수단은 한 가지 이상 남겨야 해요. 남은 수단으로 다시 인증해 주세요."
+            "login" -> "로그인 정보가 동시에 변경됐어요. 다시 로그인해 주세요."
+            else -> "이미 처리됐거나 지금 변경할 수 없어요. 새로고침 후 상태를 확인해 주세요."
+        }
+        422, 400 -> "입력 내용과 편집 가능 날짜를 확인해 주세요."
+        429 -> "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
+        503 -> "서버나 로그인 연결이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요."
+        else -> "처리 결과를 확인하지 못했어요. 입력은 유지되니 다시 시도해 주세요."
+    }
+    else -> "처리 결과를 확인하지 못했어요. 입력은 유지되니 다시 시도해 주세요."
 }

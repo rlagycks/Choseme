@@ -434,6 +434,7 @@ class ConversationController(
                 409 -> UserFacingError("다른 요청이 처리 중이거나 요청이 충돌했어요. 잠시 뒤 다시 확인해 주세요.", code = "conflict")
                 413 -> UserFacingError("입력이 너무 길어요. 내용을 줄여 주세요.", false, "validation")
                 400, 422 -> UserFacingError("입력 내용을 확인해 주세요. 후보는 최대 10개예요.", false, "validation")
+                429 -> UserFacingError("요청이 너무 많아요. 잠시 후 다시 시도해 주세요.", code = "rate_limited")
                 503 -> UserFacingError("서버가 모델을 준비 중이거나 잠시 사용할 수 없어요. 잠시 뒤 다시 시도해 주세요.", code = "unavailable")
                 else -> UserFacingError("서버 응답을 확인하지 못했어요. 다시 시도해 주세요.", code = "server")
             }

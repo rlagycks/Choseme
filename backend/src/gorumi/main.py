@@ -105,6 +105,9 @@ def create_app(
         title="Gorumi Local Backend",
         version="0.1.0",
         lifespan=lifespan,
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url="/redoc" if settings.docs_enabled else None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
         description="Kotlin 네이티브 앱용 로컬 API. 규칙 + 단일 Laya, PostgreSQL 작업 저장.",
     )
     app.add_middleware(BodyLimitMiddleware)

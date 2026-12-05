@@ -331,4 +331,30 @@ class ProductScreensTest {
         compose.onNodeWithTag("daily_q1").assertIsDisplayed().assertIsEnabled().performClick()
         assertEquals(ProductEvent.OpenDaily("q1"), productEvents.last())
     }
+
+    @Test fun serverSettingsButtonsAreHiddenWhenDisallowedAndVisibleWhenAllowed() {
+        val state = mutableStateOf(
+            ProductUiState(
+                route = ProductRoute.LOGIN,
+                allowServerSettings = false,
+            ),
+        )
+        compose.setContent { GorumiApp(AppUiState(), {}, state.value, {}) }
+
+        compose.onNodeWithTag("login_settings").assertDoesNotExist()
+        compose.runOnIdle {
+            state.value = state.value.copy(route = ProductRoute.ACCOUNT)
+        }
+        compose.onNodeWithTag("account_server_settings").assertDoesNotExist()
+
+        compose.runOnIdle {
+            state.value = state.value.copy(route = ProductRoute.LOGIN, allowServerSettings = true)
+        }
+        compose.onNodeWithTag("login_settings").performScrollTo().assertIsDisplayed()
+
+        compose.runOnIdle {
+            state.value = state.value.copy(route = ProductRoute.ACCOUNT, allowServerSettings = true)
+        }
+        compose.onNodeWithTag("account_server_settings").performScrollTo().assertIsDisplayed()
+    }
 }

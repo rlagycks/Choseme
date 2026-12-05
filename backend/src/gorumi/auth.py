@@ -17,7 +17,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from gorumi.accounts import Account, AuthChallenge, AuthIdentity, AuthSession
@@ -133,8 +133,10 @@ class AuthService:
         self.bearer_dependency = bearer_dependency
 
     def is_development_secret(self, token):
-        return self.settings.enable_dev_auth and hmac.compare_digest(
-            token.encode(), self.settings.local_token.encode()
+        return (
+            self.settings.enable_dev_auth
+            and bool(self.settings.local_token)
+            and hmac.compare_digest(token.encode(), self.settings.local_token.encode())
         )
 
     def session_for(self, session, token):
@@ -168,6 +170,12 @@ class AuthService:
     def issue(self, session, user_id, provider):
         token = secrets.token_urlsafe(48)
         now = self.clock()
+        cutoff = now - timedelta(days=7)
+        session.execute(
+            delete(AuthSession).where(
+                or_(AuthSession.expires_at <= now, AuthSession.revoked_at < cutoff)
+            )
+        )
         record = AuthSession(
             id=str(uuid4()),
             user_id=user_id,
@@ -321,8 +329,18 @@ class AuthService:
 
         @router.get("/session")
         def current(credentials: HTTPAuthorizationCredentials | None = bearer):
+            raw_token = require_token(credentials)
+            now = self.clock()
             with self.database.session() as session:
-                return self.describe(session, self.session_for(session, require_token(credentials)))
+                record = self.session_for(session, raw_token)
+                if aware(record.expires_at) - now >= timedelta(days=15):
+                    return self.describe(session, record)
+            with self.database.write_lock(), self.database.session.begin() as session:
+                record = self.session_for(session, raw_token)
+                if aware(record.expires_at) - now < timedelta(days=15):
+                    record.expires_at = now + timedelta(days=30)
+                    session.flush()
+                return self.describe(session, record)
 
         @router.post("/logout", status_code=204)
         def logout(credentials: HTTPAuthorizationCredentials | None = bearer):

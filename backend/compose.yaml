@@ -20,6 +20,7 @@ services:
       GORUMI_DATABASE_URL: postgresql+psycopg://gorumi:${POSTGRES_PASSWORD}@db:5432/gorumi
       GORUMI_LOCAL_TOKEN: ${GORUMI_LOCAL_TOKEN:?Run python3 scripts/init_local.py}
       GORUMI_ENABLE_DEV_AUTH: ${GORUMI_ENABLE_DEV_AUTH:-true}
+      GORUMI_FORWARDED_ALLOW_IPS: ${GORUMI_FORWARDED_ALLOW_IPS:-127.0.0.1}
       GORUMI_GOOGLE_CLIENT_ID: ${GORUMI_GOOGLE_CLIENT_ID:-}
       GORUMI_KAKAO_APP_ID: ${GORUMI_KAKAO_APP_ID:-}
       GORUMI_MODEL_ID: convaiinnovations/laya-multilingual

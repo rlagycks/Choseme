@@ -11,6 +11,7 @@ import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /** OAuth/server credentials are encrypted by an Android Keystore key and excluded from backup. */
@@ -41,14 +43,25 @@ class AccountSessionStore(context: Context) {
     suspend fun load(baseUrl: String): AuthSession? = mutex.withLock {
         withContext(Dispatchers.IO) {
             if (!file.baseFile.exists()) return@withContext null
-            val bytes = file.openRead().use { it.readBytes() }
-            require(bytes.size > 29 && bytes[0] == 1.toByte())
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(1, 13)))
-            val value = JSONObject(String(cipher.doFinal(bytes.copyOfRange(13, bytes.size)), Charsets.UTF_8))
-            if (value.getString("baseUrl") != baseUrl) return@withContext null
-            val providers = value.getJSONArray("providers")
-            AuthSession(value.getString("accessToken"), value.getString("expiresAt"), value.getString("userId"), List(providers.length()) { providers.getString(it) })
+            try {
+                val bytes = file.openRead().use { it.readBytes() }
+                require(bytes.size > 29 && bytes[0] == 1.toByte())
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(1, 13)))
+                val value = JSONObject(String(cipher.doFinal(bytes.copyOfRange(13, bytes.size)), Charsets.UTF_8))
+                if (value.getString("baseUrl") != baseUrl) return@withContext null
+                val providers = value.getJSONArray("providers")
+                AuthSession(value.getString("accessToken"), value.getString("expiresAt"), value.getString("userId"), List(providers.length()) { providers.getString(it) })
+            } catch (_: GeneralSecurityException) {
+                file.delete()
+                null
+            } catch (_: IllegalArgumentException) {
+                file.delete()
+                null
+            } catch (_: JSONException) {
+                file.delete()
+                null
+            }
         }
     }
 

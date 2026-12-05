@@ -807,6 +807,19 @@ class ConversationControllerTest {
         assertTrue(repository.submissions.isEmpty())
     }
 
+    @Test fun `429 response maps to retryable rate_limited error`() = runTest {
+        val repository = FakeRepository().apply { submitError = ApiException(429) }
+        val controller = controller(repository)
+        controller.updateDraft("점심 추천")
+        runCurrent()
+        controller.submit()
+        runCurrent()
+        val error = controller.state.value.error
+        assertNotNull(error)
+        assertEquals("rate_limited", error!!.code)
+        assertTrue(error.retryable)
+    }
+
     companion object {
         private fun job(id: String, conversation: String, status: JobStatus) = RecommendationJob(
             requestId = id, conversationId = conversation, status = status,
