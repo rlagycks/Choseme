@@ -537,7 +537,7 @@ class RecommendationEngine:
                 state["excluded_ids"] = list(dict.fromkeys([*state["excluded_ids"], item["id"]]))
                 remaining = re.sub(pattern, "", remaining)
         remaining = re.sub(
-            r"매운\s*(?:음식|메뉴|것|거|건|걸)?(?:은|는|이|가|을|를)?\s*" + _REJECTION,
+            r"매운\s*(?:음식|메뉴|것|거|건|걸)?(?:은|는|이|가|을|를|도)?\s*" + _REJECTION,
             "",
             remaining,
         )

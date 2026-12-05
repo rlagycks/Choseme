@@ -9,6 +9,8 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kakao.sdk.common.KakaoSdk
+import com.kakao.sdk.common.model.ClientError
+import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.auth.TokenManagerProvider
 import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.auth.model.Prompt
@@ -38,15 +40,35 @@ object OAuthBridge {
         "kakao" -> {
             require(BuildConfig.KAKAO_NATIVE_APP_KEY.isNotBlank())
             suspendCancellableCoroutine { continuation ->
-                val callback: (OAuthToken?, Throwable?) -> Unit = { value, failure ->
+                val accountCallback: (OAuthToken?, Throwable?) -> Unit = { value, failure ->
                     if (continuation.isActive) {
                         if (failure != null) continuation.resumeWithException(failure)
                         else if (value != null) continuation.resume(value.accessToken)
                         else continuation.resumeWithException(IllegalStateException("Provider did not return credentials"))
                     }
                 }
-                // Account chooser for login; explicit password reauthentication for sensitive account operations.
-                UserApiClient.instance.loginWithKakaoAccount(activity, prompts = listOf(if (reauthenticate) Prompt.LOGIN else Prompt.SELECT_ACCOUNT), callback = callback)
+                if (!reauthenticate && UserApiClient.instance.isKakaoTalkLoginAvailable(activity)) {
+                    UserApiClient.instance.loginWithKakaoTalk(activity) { value, failure ->
+                        if (!continuation.isActive) return@loginWithKakaoTalk
+                        when {
+                            value != null -> continuation.resume(value.accessToken)
+                            failure is ClientError && failure.reason == ClientErrorCause.Cancelled ->
+                                continuation.resumeWithException(failure)
+                            else -> UserApiClient.instance.loginWithKakaoAccount(
+                                activity,
+                                prompts = listOf(Prompt.SELECT_ACCOUNT),
+                                callback = accountCallback,
+                            )
+                        }
+                    }
+                } else {
+                    // Explicit password reauthentication for sensitive account operations; account chooser otherwise.
+                    UserApiClient.instance.loginWithKakaoAccount(
+                        activity,
+                        prompts = listOf(if (reauthenticate) Prompt.LOGIN else Prompt.SELECT_ACCOUNT),
+                        callback = accountCallback,
+                    )
+                }
             }
         }
         else -> error("Unsupported identity provider")

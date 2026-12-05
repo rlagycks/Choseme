@@ -1,13 +1,17 @@
 from datetime import UTC, datetime, timedelta
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
+import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from google.auth.exceptions import TransportError
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from gorumi.accounts import Account, AuthSession
-from gorumi.auth import VerifiedIdentity
+from gorumi.auth import ProviderVerifier, VerifiedIdentity
 from gorumi.config import Settings
 from gorumi.database import Base, Database
 from gorumi.main import create_app
@@ -187,3 +191,194 @@ def test_invalid_tokens_and_empty_proof_are_rejected(env):
     assert empty_token.status_code == 422
     bad_provider = client.post("/v1/auth/exchange", json={"provider": "other", "token": "bad"})
     assert bad_provider.status_code == 422
+
+
+def test_provider_verifier_google_paths():
+    unconfigured = ProviderVerifier(Settings(enable_dev_auth=False, google_client_id=""))
+    with pytest.raises(HTTPException) as exc_info:
+        unconfigured("google", "id-token")
+    assert exc_info.value.status_code == 503
+
+    verifier = ProviderVerifier(Settings(enable_dev_auth=False, google_client_id="web-client-1"))
+    with patch("google.oauth2.id_token.verify_oauth2_token") as verify_mock:
+        verify_mock.return_value = {"sub": "google-sub-1", "nonce": "nonce-1"}
+        assert verifier("google", "good-token") == VerifiedIdentity("google-sub-1", "nonce-1")
+
+        for bad_claims in ({"nonce": "n"}, {"sub": ""}, {"sub": "x" * 256}):
+            verify_mock.return_value = bad_claims
+            with pytest.raises(HTTPException) as err:
+                verifier("google", "bad-sub")
+            assert err.value.status_code == 401
+
+        verify_mock.side_effect = ValueError("invalid signature")
+        with pytest.raises(HTTPException) as err:
+            verifier("google", "bad-token")
+        assert err.value.status_code == 401
+
+        verify_mock.side_effect = TransportError("network timeout")
+        with pytest.raises(HTTPException) as err:
+            verifier("google", "timeout-token")
+        assert err.value.status_code == 503
+
+
+def _mock_httpx_client(responses: list[MagicMock] | Exception):
+    client = MagicMock()
+    if isinstance(responses, Exception):
+        client.get.side_effect = responses
+    else:
+        client.get.side_effect = responses
+    cm = MagicMock()
+    cm.__enter__.return_value = client
+    cm.__exit__.return_value = False
+    return cm
+
+
+def _json_response(status_code: int, body: dict | None = None):
+    resp = MagicMock()
+    resp.status_code = status_code
+    resp.json.return_value = body or {}
+    return resp
+
+
+def test_provider_verifier_kakao_paths():
+    unconfigured = ProviderVerifier(Settings(enable_dev_auth=False, kakao_app_id=""))
+    with pytest.raises(HTTPException) as exc_info:
+        unconfigured("kakao", "access-token")
+    assert exc_info.value.status_code == 503
+
+    verifier = ProviderVerifier(Settings(enable_dev_auth=False, kakao_app_id="12345"))
+
+    # Valid Kakao token matching app_id and user id.
+    with patch(
+        "gorumi.auth.httpx.Client",
+        return_value=_mock_httpx_client(
+            [
+                _json_response(200, {"app_id": 12345, "id": 999, "expires_in": 3600}),
+                _json_response(200, {"id": 999}),
+            ]
+        ),
+    ):
+        assert verifier("kakao", "good-kakao") == VerifiedIdentity("999", None)
+
+    # Expired / invalid Kakao token (401).
+    with patch(
+        "gorumi.auth.httpx.Client",
+        return_value=_mock_httpx_client(
+            [_json_response(401), _json_response(200, {"id": 999})]
+        ),
+    ):
+        with pytest.raises(HTTPException) as err:
+            verifier("kakao", "expired-kakao")
+        assert err.value.status_code == 401
+
+    # Upstream 500 -> 503.
+    with patch(
+        "gorumi.auth.httpx.Client",
+        return_value=_mock_httpx_client(
+            [_json_response(500), _json_response(200, {"id": 999})]
+        ),
+    ):
+        with pytest.raises(HTTPException) as err:
+            verifier("kakao", "upstream-500")
+        assert err.value.status_code == 503
+
+    # app_id mismatch / id mismatch / non-positive expires_in -> 401.
+    for info_body, me_body in (
+        ({"app_id": 99999, "id": 999, "expires_in": 3600}, {"id": 999}),
+        ({"app_id": 12345, "id": 999, "expires_in": 3600}, {"id": 888}),
+        ({"app_id": 12345, "id": 999, "expires_in": 0}, {"id": 999}),
+    ):
+        with patch(
+            "gorumi.auth.httpx.Client",
+            return_value=_mock_httpx_client(
+                [_json_response(200, info_body), _json_response(200, me_body)]
+            ),
+        ):
+            with pytest.raises(HTTPException) as err:
+                verifier("kakao", "mismatch")
+            assert err.value.status_code == 401
+
+    # Network error -> 503.
+    with patch(
+        "gorumi.auth.httpx.Client",
+        return_value=_mock_httpx_client(httpx.ConnectError("connection refused")),
+    ):
+        with pytest.raises(HTTPException) as err:
+            verifier("kakao", "network-err")
+        assert err.value.status_code == 503
+
+
+def test_settings_dev_token_and_docs_defaults(tmp_path):
+    prod = Settings(enable_dev_auth=False)
+    assert prod.local_token == ""
+    assert prod.docs_enabled is False
+
+    with pytest.raises(ValidationError):
+        Settings(enable_dev_auth=True, local_token="")
+    with pytest.raises(ValidationError):
+        Settings(enable_dev_auth=True, local_token="too-short")
+
+    prod_db = Database(f"sqlite:///{tmp_path / 'prod.db'}")
+    Base.metadata.create_all(prod_db.engine)
+    prod_app = create_app(prod, prod_db, ranker=Ranker())
+    with TestClient(prod_app) as client:
+        assert client.get("/docs").status_code == 404
+        assert client.get("/redoc").status_code == 404
+        assert client.get("/openapi.json").status_code == 404
+    prod_db.engine.dispose()
+
+    docs_enabled = Settings(enable_dev_auth=False, enable_docs=True)
+    docs_db = Database(f"sqlite:///{tmp_path / 'docs.db'}")
+    Base.metadata.create_all(docs_db.engine)
+    docs_app = create_app(docs_enabled, docs_db, ranker=Ranker())
+    with TestClient(docs_app) as client:
+        assert client.get("/docs").status_code == 200
+        assert client.get("/openapi.json").status_code == 200
+    docs_db.engine.dispose()
+
+
+def test_sliding_session_renewal_and_stale_session_pruning(env):
+    client, db, _, _, now, _ = env
+    t0 = now[0]
+    alice = login(env, "google", "alice")
+    initial_exp = datetime.fromisoformat(alice["expires_at"])
+    assert initial_exp == t0 + timedelta(days=30)
+
+    # At day 5 (25 days remaining >= 15 days), /v1/auth/session does NOT extend.
+    now[0] = t0 + timedelta(days=5)
+    check_day5 = client.get("/v1/auth/session", headers=headers(alice))
+    assert check_day5.status_code == 200
+    assert datetime.fromisoformat(check_day5.json()["expires_at"]) == t0 + timedelta(days=30)
+
+    # At day 20 (10 days remaining < 15 days), /v1/auth/session extends to now + 30d.
+    now[0] = t0 + timedelta(days=20)
+    check_day20 = client.get("/v1/auth/session", headers=headers(alice))
+    assert check_day20.status_code == 200
+    assert datetime.fromisoformat(check_day20.json()["expires_at"]) == now[0] + timedelta(days=30)
+
+    # Session remains valid past original day 30 expiry (checked at day 40).
+    now[0] = t0 + timedelta(days=40)
+    assert client.get("/v1/auth/session", headers=headers(alice)).status_code == 200
+
+    # Create expired and revoked sessions, then confirm issue() prunes expired + >7d revoked only.
+    now[0] = t0
+    old_revoked = login(env, "google", "old-revoked")
+    assert client.post("/v1/auth/logout", headers=headers(old_revoked)).status_code == 204
+    expired_bob = login(env, "google", "expired-bob")  # expires t0 + 30d
+
+    now[0] = t0 + timedelta(days=35)
+    recent_revoked = login(env, "google", "recent-revoked")
+    assert client.post("/v1/auth/logout", headers=headers(recent_revoked)).status_code == 204
+
+    now[0] = t0 + timedelta(days=36)
+    dave = login(env, "google", "dave")
+    assert client.get("/v1/auth/session", headers=headers(dave)).status_code == 200
+
+    with db.session() as session:
+        remaining_users = set(session.scalars(select(AuthSession.user_id)).all())
+    assert old_revoked["user_id"] not in remaining_users
+    assert expired_bob["user_id"] not in remaining_users
+    assert recent_revoked["user_id"] in remaining_users
+    assert dave["user_id"] in remaining_users
+    # Recently revoked session is still rejected even while retained for 7-day audit window.
+    assert client.get("/v1/auth/session", headers=headers(recent_revoked)).status_code == 401

@@ -1,5 +1,7 @@
 package com.gorumi.app.ui
 
+import com.gorumi.app.BuildConfig
+
 /** UI-only values: no credentials, server DTOs, or locally calculated rewards. */
 enum class ProductRoute { STARTING, LOGIN, ONBOARDING, MAIN, DAILY_LIST, DAILY_DETAIL, DAILY_HISTORY, INITIAL_QUESTIONS, TASTES, ACCOUNT }
 
@@ -13,6 +15,7 @@ data class ProductUiState(
     val googleEnabled: Boolean = false,
     val kakaoEnabled: Boolean = false,
     val developmentEnabled: Boolean = false,
+    val allowServerSettings: Boolean = BuildConfig.DEBUG,
     val pet: PetUi? = null,
     val serverDate: String = "",
     val initialQuestions: List<InitialQuestionUi> = emptyList(),

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from typing import Any
 
 from sqlalchemy import or_, select, update
@@ -137,6 +138,7 @@ class RecommendationWorker:
 
     def process(self, request_id: str, payload: dict, state: dict):
         result: dict[str, Any] | None = None
+        started = time.perf_counter()
         try:
             result = self.recommender.recommend(
                 message=payload.get("message") or "",
@@ -155,6 +157,11 @@ class RecommendationWorker:
         except Exception as exc:
             logger.warning("Recommendation failed (%s)", type(exc).__name__)
             result = None
+        logger.info(
+            "Recommendation job processed status=%s elapsed_ms=%.1f",
+            result["status"] if result else "failed",
+            (time.perf_counter() - started) * 1000,
+        )
         # Retry only the durable write: never recompute a successful model result after a
         # transient disconnect. On shutdown, running jobs remain recoverable on restart.
         while not self.stop_event.is_set():

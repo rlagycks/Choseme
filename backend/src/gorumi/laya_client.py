@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
+import time
 from importlib import import_module
 from threading import Lock
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class ModelUnavailable(RuntimeError):
@@ -127,6 +131,8 @@ class LayaRanker:
         rich_state, rich_questions = self._build_request(
             question, candidates, context, compact=False
         )
+        started = time.perf_counter()
+        compact_retry = False
         try:
             with self._lock:
                 prediction = self._agent.predict(
@@ -141,6 +147,7 @@ class LayaRanker:
                         question, candidates, context, compact=True
                     )
                     if (compact_state, compact_questions) != (rich_state, rich_questions):
+                        compact_retry = True
                         prediction = self._agent.predict(
                             {"body": json.dumps(compact_state, ensure_ascii=False)},
                             compact_questions,
@@ -161,6 +168,12 @@ class LayaRanker:
                 for p in probs.values()
             ):
                 raise ModelUnavailable("Laya returned invalid probabilities")
+            logger.info(
+                "Laya rank completed candidates=%d compact_retry=%s elapsed_ms=%.1f",
+                len(candidates),
+                compact_retry,
+                (time.perf_counter() - started) * 1000,
+            )
             return [labels[key]["id"] for key in sorted(probs, key=probs.get, reverse=True)]
         except ModelUnavailable:
             raise

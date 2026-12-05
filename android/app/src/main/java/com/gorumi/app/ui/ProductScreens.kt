@@ -137,7 +137,9 @@ private fun LoginContent(state: ProductUiState, onEvent: (ProductEvent) -> Unit,
             ) { Text("로컬 테스트 계정으로 시작") }
         }
     }
-    TextButton(onClick = { onAppEvent(AppEvent.OpenSettings) }, modifier = Modifier.testTag("login_settings")) { Text("서버 연결 설정") }
+    if (state.allowServerSettings) {
+        TextButton(onClick = { onAppEvent(AppEvent.OpenSettings) }, modifier = Modifier.testTag("login_settings")) { Text("서버 연결 설정") }
+    }
 }
 
 @Composable
@@ -476,7 +478,9 @@ private fun AccountContent(state: ProductUiState, onEvent: (ProductEvent) -> Uni
     }
     if ("development" in state.providers) Text("로컬 개발 테스트 계정이에요. 소셜 계정의 데이터와 분리돼요.", color = QuietInk)
     OutlinedButton(onClick = { confirmLogout = true }, enabled = !state.loading, modifier = Modifier.fillMaxWidth().testTag("logout")) { Text("로그아웃") }
-    TextButton(onClick = { onAppEvent(AppEvent.OpenSettings) }, modifier = Modifier.fillMaxWidth().testTag("account_server_settings")) { Text("서버 연결 설정") }
+    if (state.allowServerSettings) {
+        TextButton(onClick = { onAppEvent(AppEvent.OpenSettings) }, modifier = Modifier.fillMaxWidth().testTag("account_server_settings")) { Text("서버 연결 설정") }
+    }
     val deleteProvider = state.providers.firstOrNull { it == "google" || it == "kakao" }
     TextButton(onClick = { confirmDelete = true }, enabled = !state.loading && deleteProvider != null, modifier = Modifier.fillMaxWidth().testTag("delete_account")) { Text("계정 탈퇴", color = MaterialTheme.colorScheme.error) }
     if (deleteProvider == null) Text("계정 탈퇴에는 연결된 소셜 로그인 수단의 본인 확인이 필요해요.", color = QuietInk, style = MaterialTheme.typography.bodyMedium)

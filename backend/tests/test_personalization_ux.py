@@ -748,6 +748,12 @@ def test_cross_family_leisure_exclusions_and_subject_particles():
     assert by_name["소고기무국"]["id"] in excluded_soup
     assert res_soup_ga["recommendation"]["id"] not in excluded_soup
 
+    res_spicy_do = engine.recommend(message="매운 음식도 싫어 점심 추천", state={})
+    assert res_spicy_do["status"] == "succeeded"
+    assert res_spicy_do["state"]["constraints"].get("spicy") is False
+    assert "unverified_exclusion" not in res_spicy_do["state"]["constraints"]
+    assert "매운맛" not in res_spicy_do["recommendation"]["tags"]
+
 
 def test_explain_personalization_net_score_guard():
     candidate = {
