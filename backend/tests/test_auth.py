@@ -382,3 +382,39 @@ def test_sliding_session_renewal_and_stale_session_pruning(env):
     assert dave["user_id"] in remaining_users
     # Recently revoked session is still rejected even while retained for 7-day audit window.
     assert client.get("/v1/auth/session", headers=headers(recent_revoked)).status_code == 401
+
+
+def test_android_auth_proof_default_confirm_false_compatibility(env):
+    client, _, _, proof, _, _ = env
+    kakao_payload = {**proof("kakao", "android-kakao"), "confirm": False}
+    exchanged = client.post("/v1/auth/exchange", json=kakao_payload)
+    assert exchanged.status_code == 200, exchanged.text
+    session = exchanged.json()
+
+    google_link_payload = {**proof("google", "android-google"), "confirm": False}
+    linked = client.post("/v1/auth/identities", headers=headers(session), json=google_link_payload)
+    assert linked.status_code == 200, linked.text
+    assert linked.json()["providers"] == ["google", "kakao"]
+
+    unlink_payload = {**proof("google", "android-google"), "confirm": False}
+    unlinked = client.request(
+        "DELETE", "/v1/auth/identities/kakao", headers=headers(session), json=unlink_payload
+    )
+    assert unlinked.status_code == 200, unlinked.text
+    assert unlinked.json()["providers"] == ["google"]
+
+    # Account deletion must still reject confirm=false or omitted confirm.
+    delete_false = client.request(
+        "DELETE",
+        "/v1/auth/account",
+        headers=headers(session),
+        json={**proof("google", "android-google"), "confirm": False},
+    )
+    assert delete_false.status_code == 422
+    delete_omitted = client.request(
+        "DELETE",
+        "/v1/auth/account",
+        headers=headers(session),
+        json=proof("google", "android-google"),
+    )
+    assert delete_omitted.status_code == 422
