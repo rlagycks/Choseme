@@ -100,6 +100,7 @@ class Proof(BaseModel):
     provider: Literal["google", "kakao"]
     token: str = Field(min_length=1, max_length=8192, repr=False)
     challenge_id: str | None = Field(default=None, max_length=36)
+    confirm: bool = False
 
 
 class DeleteAccount(Proof):
