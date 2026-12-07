@@ -26,7 +26,7 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
-        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-local" }
+        debug { versionNameSuffix = "-local" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
