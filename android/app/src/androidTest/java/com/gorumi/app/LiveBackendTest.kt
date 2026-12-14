@@ -2,7 +2,11 @@ package com.gorumi.app
 
 import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,6 +22,7 @@ import com.gorumi.core.JobStatus
 import com.gorumi.core.RecommendationJob
 import com.gorumi.core.SessionSnapshot
 import java.io.File
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -57,7 +63,11 @@ class LiveBackendTest {
     @Test fun recommendationsCandidatesRecreationAndHistoryUseTheRealBackend() {
         val connection = AppSettingsStore(context).load()
         assertNotNull("Provision the debug app connection before running live tests.", connection)
-        sessionFile = File(context.noBackupFilesDir, "session-${sessionNamespace(connection!!)}.json")
+        enterMainAsLiveAccount()
+        val account = runBlocking { AccountSessionStore(context).load(connection!!.baseUrl) }
+        assertNotNull("The app reached MAIN without a stored account session.", account)
+        // The app keeps one conversation cache per (server, account), not per connection token.
+        sessionFile = File(context.noBackupFilesDir, "session-${accountNamespace(connection!!.baseUrl, account!!.userId)}.json")
 
         compose.onNodeWithTag("nav_home").performClick()
         compose.onNodeWithTag("home_ask").performScrollTo().performClick()
@@ -105,7 +115,7 @@ class LiveBackendTest {
         // Open a DIFFERENT stored conversation: merely returning to the active gift would miss a
         // tab-resume race that starts refreshing gift before openConversation(food) can execute.
         compose.onNodeWithTag("nav_pet").performClick()
-        compose.onNodeWithTag("conversation_${food.conversationId}").performScrollTo().performClick()
+        openStoredConversation(food.conversationId)
         compose.waitUntil(30_000) { snapshot().currentConversationId == food.conversationId }
         compose.waitUntil(30_000) {
             compose.onAllNodesWithTag("latest_recommendation").fetchSemanticsNodes().isNotEmpty()
@@ -150,6 +160,63 @@ class LiveBackendTest {
         }
         artifactDirectory().resolve("live-backend.json").writeText(report.toString())
     }
+
+    /**
+     * The app opens on LOGIN, ONBOARDING or MAIN depending on what the device already stores.
+     * Use the server's development login (debug build + dev auth enabled + connection token) and,
+     * for a new account, finish onboarding with the minimum required answers.
+     */
+    private fun enterMainAsLiveAccount() {
+        val settled = listOf("nav_home", "login_development", "login_google", "onboarding_next", "pet_name_input", "product_error")
+        compose.waitUntil(30_000) { settled.any(::exists) }
+        if (exists("product_error") && !exists("nav_home")) {
+            throw AssertionError("The app could not reach the real backend before MAIN.")
+        }
+        if (exists("login_google")) {
+            assertTrue(
+                "Enable development login on the server and provision the connection token to run live tests.",
+                exists("login_development"),
+            )
+            waitForEnabled("login_development")
+            compose.onNodeWithTag("login_development").performScrollTo().performClick()
+            compose.waitUntil(30_000) { listOf("nav_home", "onboarding_next", "pet_name_input", "product_error").any(::exists) }
+            if (exists("product_error") && !exists("nav_home")) throw AssertionError("Development login failed on the real backend.")
+        }
+        if (!exists("nav_home")) completeOnboarding()
+        compose.waitUntil(30_000) { exists("nav_home") }
+    }
+
+    private fun completeOnboarding() {
+        if (exists("temperament_calm")) {
+            compose.onNodeWithTag("temperament_calm").performScrollTo().performClick()
+            waitForEnabled("onboarding_next")
+            compose.onNodeWithTag("onboarding_next").performScrollTo().performClick()
+        }
+        if (!exists("pet_name_input")) {
+            // Step 2 of 3: initial taste questions are optional; skip them.
+            waitForEnabled("onboarding_next")
+            compose.onNodeWithTag("onboarding_next").performScrollTo().performClick()
+        }
+        compose.waitUntil(30_000) { exists("pet_name_input") }
+        compose.onNodeWithTag("pet_name_input").performScrollTo().performTextReplacement("라이브")
+        val ageConfirm = compose.onNodeWithTag("onboarding_age_confirm").performScrollTo()
+        if (ageConfirm.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ToggleableState) != ToggleableState.On) {
+            ageConfirm.performClick()
+        }
+        waitForEnabled("create_pet")
+        compose.onNodeWithTag("create_pet").performScrollTo().performClick()
+    }
+
+    /** Records sit below the pet card in a LazyColumn, so they may not be composed until scrolled to. */
+    private fun openStoredConversation(id: String) {
+        val tag = "conversation_$id"
+        compose.waitUntil(30_000) {
+            runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag)) }.isSuccess
+        }
+        compose.onNodeWithTag(tag).performClick()
+    }
+
+    private fun exists(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     private fun startFreshQuestion() {
         waitForEnabled("new_question")
